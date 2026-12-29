@@ -1,0 +1,3307 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>數學能量大亂鬥｜專屬大招動畫版</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; }
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background: #090d1a;
+      color: #fff;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      touch-action: manipulation;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:active:not(:disabled) { transform: scale(0.95); }
+    button:disabled { opacity: 0.38; cursor: not-allowed; transform: none; }
+
+    /* ========== 動態與戰鬥關鍵影格 ========== */
+    @keyframes sweepLeft {
+      0%, 100% { transform: rotate(-22deg); opacity: 0.28; }
+      50% { transform: rotate(18deg); opacity: 0.5; }
+    }
+    @keyframes sweepRight {
+      0%, 100% { transform: rotate(22deg); opacity: 0.28; }
+      50% { transform: rotate(-18deg); opacity: 0.5; }
+    }
+    @keyframes shakeLight {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-9px, 3px); }
+      50% { transform: translate(9px, -3px); }
+      75% { transform: translate(-5px, -2px); }
+    }
+    @keyframes shakeHeavy {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      15% { transform: translate(-22px, 10px) scale(1.03); }
+      35% { transform: translate(22px, -10px) scale(1.03); }
+      55% { transform: translate(-15px, -7px) scale(1.015); }
+      75% { transform: translate(12px, 6px); }
+    }
+    .shake-light { animation: shakeLight 0.24s ease; }
+    .shake-heavy { animation: shakeHeavy 0.52s ease; }
+
+    @keyframes screenFlash {
+      0% { opacity: 0.85; }
+      100% { opacity: 0; }
+    }
+    #flashOverlay {
+      position: fixed; inset: 0; background: #fff; pointer-events: none;
+      opacity: 0; z-index: 85;
+    }
+    #flashOverlay.flash-go { animation: screenFlash 0.28s ease-out; }
+
+    @keyframes rainbowFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 14px #ffbe0b, 0 0 28px #ff006e; transform: scale(1); }
+      50% { box-shadow: 0 0 32px #ffbe0b, 0 0 56px #ff006e; transform: scale(1.03); }
+    }
+    .ult-ready {
+      background: linear-gradient(90deg, #ff006e, #ffbe0b, #00f5d4, #ff006e) !important;
+      background-size: 200% 100% !important;
+      animation: pulseGlow 0.75s infinite, rainbowFlow 1.6s linear infinite;
+      color: #160900 !important;
+    }
+
+    @keyframes dangerPulse {
+      0%, 100% { box-shadow: 0 0 4px #ff0055; }
+      50% { box-shadow: 0 0 24px #ff0055, inset 0 0 12px #ff0055; }
+    }
+    .hp-danger { animation: dangerPulse 0.6s infinite; border-color: #ff2a6d !important; }
+
+    @keyframes pinchTimer {
+      0%, 100% { transform: scale(1); border-color: #ff2a6d; color: #ff2a6d; }
+      50% { transform: scale(1.08); border-color: #ffbe0b; color: #ffbe0b; box-shadow: 0 0 22px #ff2a6d; }
+    }
+    .timer-pinch { animation: pinchTimer 0.55s infinite; }
+
+    @keyframes stanceBounce {
+      0%, 100% { transform: translateY(0) scaleY(1); }
+      50% { transform: translateY(-9px) scaleY(1.03); }
+    }
+    .float-idle { animation: stanceBounce 1.6s ease-in-out infinite; }
+
+    @keyframes dashRight {
+      0% { transform: translateX(0) skewX(0deg); }
+      28% { transform: translateX(270px) scale(1.24) skewX(-16deg); filter: drop-shadow(-26px 0 14px rgba(0,229,255,0.9)); }
+      100% { transform: translateX(0) skewX(0deg); }
+    }
+    @keyframes dashLeft {
+      0% { transform: translateX(0) skewX(0deg); }
+      28% { transform: translateX(-270px) scale(1.24) skewX(16deg); filter: drop-shadow(26px 0 14px rgba(255,42,109,0.9)); }
+      100% { transform: translateX(0) skewX(0deg); }
+    }
+    .atk-p1 { animation: dashRight 0.34s cubic-bezier(0.18, 0.92, 0.28, 1); }
+    .atk-p2 { animation: dashLeft 0.34s cubic-bezier(0.18, 0.92, 0.28, 1); }
+
+    /* 水豚超音速貫穿衝刺 */
+    @keyframes sonicRight {
+      0% { transform: translateX(0) scale(1); }
+      20% { transform: translateX(-35px) scale(1.15, 0.88); }
+      52% { transform: translateX(46vw) scale(1.38, 0.9) skewX(-24deg); filter: drop-shadow(-45px 0 18px #ff9f1c) brightness(1.4); }
+      72% { transform: translateX(48vw) scale(1.1); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    @keyframes sonicLeft {
+      0% { transform: translateX(0) scale(1); }
+      20% { transform: translateX(35px) scale(1.15, 0.88); }
+      52% { transform: translateX(-46vw) scale(1.38, 0.9) skewX(24deg); filter: drop-shadow(45px 0 18px #ff9f1c) brightness(1.4); }
+      72% { transform: translateX(-48vw) scale(1.1); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    .sonic-p1 { animation: sonicRight 0.72s cubic-bezier(0.15, 0.9, 0.25, 1); }
+    .sonic-p2 { animation: sonicLeft 0.72s cubic-bezier(0.15, 0.9, 0.25, 1); }
+
+    /* 龍捲風捲起受擊 */
+    @keyframes tornadoLift {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-18px, -42px) rotate(-18deg) scale(0.95); filter: brightness(2.2); }
+      50% { transform: translate(22px, -55px) rotate(22deg) scale(0.92); filter: brightness(2.8); }
+      75% { transform: translate(-14px, -28px) rotate(-14deg); filter: brightness(1.8); }
+      100% { transform: translate(0, 0) rotate(0deg); filter: brightness(1); }
+    }
+    .hit-tornado { animation: tornadoLift 0.75s ease; }
+
+    @keyframes knockbackRight {
+      0% { transform: translateX(0) rotate(0deg); filter: brightness(1); }
+      22% { transform: translateX(52px) rotate(18deg) scale(0.92); filter: brightness(3.4) drop-shadow(0 0 28px #ff2a6d); }
+      60% { transform: translateX(26px) rotate(8deg); filter: brightness(1.5); }
+      100% { transform: translateX(0) rotate(0deg); filter: brightness(1); }
+    }
+    @keyframes knockbackLeft {
+      0% { transform: translateX(0) rotate(0deg); filter: brightness(1); }
+      22% { transform: translateX(-52px) rotate(-18deg) scale(0.92); filter: brightness(3.4) drop-shadow(0 0 28px #ff2a6d); }
+      60% { transform: translateX(-26px) rotate(-8deg); filter: brightness(1.5); }
+      100% { transform: translateX(0) rotate(0deg); filter: brightness(1); }
+    }
+    .hit-p1 { animation: knockbackLeft 0.42s ease; }
+    .hit-p2 { animation: knockbackRight 0.42s ease; }
+
+    @keyframes dizzy {
+      0%, 100% { transform: rotate(-8deg); opacity: 0.72; }
+      50% { transform: rotate(8deg); opacity: 0.72; }
+    }
+    .dizzy-fx { animation: dizzy 0.28s ease infinite; }
+
+    @keyframes popUp {
+      0% { opacity: 1; transform: translateY(0) scale(0.6) rotate(-4deg); }
+      35% { transform: translateY(-42px) scale(1.45) rotate(3deg); }
+      100% { opacity: 0; transform: translateY(-88px) scale(1.05) rotate(0deg); }
+    }
+    .dmg-pop {
+      position: absolute; top: -6px; font-size: 2.7rem; font-weight: 900; font-style: italic;
+      -webkit-text-stroke: 2px #000;
+      text-shadow: 0 5px 0 #000, 0 0 18px rgba(255,190,11,0.85);
+      pointer-events: none; animation: popUp 0.9s ease forwards; white-space: nowrap; z-index: 25;
+    }
+
+    /* 第一段：KOF 風格角色專屬色大絕招定格特寫 */
+    @keyframes cutinSlide {
+      0% { transform: translateX(-105%) skewX(-14deg); opacity: 0; }
+      15% { transform: translateX(0%) skewX(-14deg); opacity: 1; }
+      84% { transform: translateX(0%) skewX(-14deg); opacity: 1; }
+      100% { transform: translateX(105%) skewX(-14deg); opacity: 0; }
+    }
+    @keyframes speedLinesMove {
+      0% { background-position: 0 0; }
+      100% { background-position: 240px 0; }
+    }
+    #ultSplash {
+      position: fixed; inset: 0;
+      background: radial-gradient(circle, rgba(16,10,38,0.68) 0%, rgba(4,4,14,0.88) 100%);
+      display: none; align-items: center; justify-content: center;
+      z-index: 88; overflow: hidden; pointer-events: none;
+    }
+    .cutin-banner {
+      width: 125vw; padding: 24px 60px;
+      background-image: repeating-linear-gradient(90deg, rgba(255,255,255,0.16) 0 18px, transparent 18px 60px);
+      background-color: #ff006e;
+      border-top: 8px solid #ffbe0b; border-bottom: 8px solid #ffbe0b;
+      display: flex; align-items: center; justify-content: center; gap: 36px;
+      box-shadow: 0 0 90px rgba(255, 190, 11, 0.85);
+      animation: cutinSlide 0.88s cubic-bezier(0.12, 0.88, 0.22, 1) forwards, speedLinesMove 0.22s linear infinite;
+    }
+    .cutin-banner svg { width: 170px; height: 170px; filter: drop-shadow(0 0 26px #fff); flex-shrink: 0; }
+    .cutin-text-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .cutin-caster {
+      font-size: 1.4rem; font-weight: 900; letter-spacing: 3px; color: #fff;
+      text-shadow: 0 3px 0 #000;
+      display: inline-flex; align-items: center; gap: 10px;
+    }
+    .cutin-tag {
+      background: #090d1a; color: #ffbe0b; padding: 2px 12px; border-radius: 6px;
+      font-size: 1rem; letter-spacing: 4px; border: 2px solid #ffbe0b;
+    }
+    .cutin-banner h2 {
+      font-size: clamp(2.8rem, 6.2vw, 5.1rem); font-weight: 900; font-style: italic;
+      color: #ffbe0b; -webkit-text-stroke: 2.5px #000;
+      text-shadow: 0 8px 0 #000, 0 0 28px rgba(255,255,255,0.7);
+      letter-spacing: 4px; line-height: 1.1;
+    }
+
+    /* K.O. 定格字樣 */
+    @keyframes koZoom {
+      0% { transform: scale(3.2) rotate(-10deg); opacity: 0; }
+      28% { transform: scale(1) rotate(-3deg); opacity: 1; }
+      82% { transform: scale(1.06) rotate(-2deg); opacity: 1; }
+      100% { transform: scale(1.25) rotate(0deg); opacity: 0; }
+    }
+    #koOverlay {
+      position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+      pointer-events: none; z-index: 89;
+      background: radial-gradient(circle, rgba(255,0,110,0.22) 0%, rgba(0,0,0,0.52) 100%);
+    }
+    .ko-text {
+      font-size: clamp(5.5rem, 15vw, 11rem); font-weight: 900; font-style: italic;
+      color: #ffbe0b; -webkit-text-stroke: 4px #000;
+      text-shadow: 0 12px 0 #d90429, 0 0 60px rgba(255,190,11,0.95);
+      letter-spacing: 12px;
+      animation: koZoom 0.98s cubic-bezier(0.12, 0.9, 0.25, 1) forwards;
+    }
+
+    /* ========== 大廳畫面（霓虹街機風） ========== */
+    #lobby {
+      position: fixed; inset: 0;
+      background:
+        linear-gradient(180deg, rgba(16,24,56,0.92) 0%, rgba(9,13,26,0.96) 100%),
+        repeating-linear-gradient(90deg, rgba(0,229,255,0.06) 0 1px, transparent 1px 48px),
+        repeating-linear-gradient(0deg, rgba(255,0,110,0.06) 0 1px, transparent 1px 48px);
+      display: flex; flex-direction: column; align-items: center; justify-content: safe center;
+      gap: 10px; z-index: 50; padding: 14px 18px; overflow-y: auto;
+    }
+    .lobby-top-bar {
+      position: fixed; top: 14px; right: 18px; display: flex; gap: 8px; z-index: 55; flex-wrap: wrap;
+    }
+    .lobby-top-btn {
+      background: rgba(24, 34, 68, 0.9); color: #ffd166; border: 2px solid #ffd166;
+      padding: 8px 14px; border-radius: 10px; font-size: 0.94rem; font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    }
+    #lobby h1 {
+      font-size: clamp(2rem, 4.4vw, 3.5rem);
+      font-style: italic; font-weight: 900; letter-spacing: 4px;
+      background: linear-gradient(180deg, #fff 0%, #ffbe0b 55%, #fb5607 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 5px 0 #8a1538) drop-shadow(0 0 24px rgba(255,0,110,0.6));
+    }
+    .lobby-section {
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      width: 100%; max-width: 1060px;
+    }
+    .lobby-label { font-size: 1.02rem; color: #00f5d4; font-weight: 800; letter-spacing: 1.5px; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; align-items: center; }
+
+    .bank-select {
+      padding: 10px 18px; border-radius: 12px; font-size: 1.05rem; font-weight: 800;
+      background: #141c38; color: #fff; border: 2px solid #00e5ff; min-width: 340px;
+      font-family: inherit; cursor: pointer; box-shadow: 0 0 14px rgba(0,229,255,0.22);
+    }
+
+    .opt-btn {
+      padding: 10px 20px; border-radius: 12px; font-size: 1.04rem; font-weight: 800;
+      background: #182242; color: #c9d6ff; border: 2px solid #35457a;
+    }
+    .opt-btn.selected {
+      background: linear-gradient(135deg, #0096c7, #3a86ff); color: #fff; border-color: #ffd166;
+      box-shadow: 0 0 18px rgba(0,229,255,0.55);
+    }
+    .opt-btn.mode-pvp.selected {
+      background: linear-gradient(135deg, #d90429, #ff006e); border-color: #ffd166;
+      box-shadow: 0 0 18px rgba(255,0,110,0.6);
+    }
+
+    .char-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; max-width: 1140px;
+    }
+    .char-picker {
+      background: rgba(18,26,52,0.85); border: 2px solid rgba(255,255,255,0.14);
+      border-radius: 18px; padding: 12px; text-align: center;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+    .char-picker.p1-box { border-color: #00e5ff; box-shadow: inset 0 0 20px rgba(0,229,255,0.12); }
+    .char-picker.p2-box { border-color: #ff2a6d; box-shadow: inset 0 0 20px rgba(255,42,109,0.12); }
+    .char-list { display: flex; justify-content: center; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .char-card {
+      background: #131a33; border: 3px solid #283563; border-radius: 14px;
+      padding: 7px 6px; width: 112px; cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+    }
+    .char-card:hover { transform: translateY(-3px); }
+    .char-card.active-p1 { border-color: #00e5ff; background: #19385e; box-shadow: 0 0 16px rgba(0,229,255,0.5); }
+    .char-card.active-p2 { border-color: #ff2a6d; background: #4a1936; box-shadow: 0 0 16px rgba(255,42,109,0.5); }
+    .char-card svg { width: 52px; height: 52px; }
+    .char-card .cname { font-size: 0.88rem; font-weight: 900; margin-top: 2px; color: #fff; }
+    .char-card .cult {
+      font-size: 0.72rem; font-weight: 800; color: #ffd166; margin-top: 3px;
+      background: rgba(0,0,0,0.35); border-radius: 6px; padding: 2px 4px; line-height: 1.25;
+    }
+
+    #startBtn {
+      margin-top: 4px; padding: 14px 60px; font-size: 1.55rem; font-weight: 900; font-style: italic;
+      letter-spacing: 2px; border-radius: 999px;
+      background: linear-gradient(90deg, #ffbe0b, #fb5607, #ff006e); color: #fff;
+      text-shadow: 0 3px 0 rgba(0,0,0,0.6);
+      box-shadow: 0 6px 0 #941b0c, 0 0 32px rgba(255,190,11,0.55);
+    }
+
+    /* ========== 戰鬥主畫面 ========== */
+    #gameScreen { display: none; flex-direction: column; height: 100vh; width: 100vw; }
+
+    /* 街機斜切 HUD */
+    .hud-bar {
+      display: grid; grid-template-columns: 1fr 260px 1fr; align-items: center;
+      padding: 10px 20px; background: linear-gradient(180deg, #070b17 0%, #111936 100%);
+      border-bottom: 3px solid #2b3c75; gap: 14px; z-index: 10;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.6);
+    }
+    .fighter-hud { display: flex; flex-direction: column; gap: 6px; }
+    .fighter-meta { display: flex; justify-content: space-between; font-weight: 900; font-size: 1.15rem; letter-spacing: 1px; }
+    .p1-meta { color: #00e5ff; text-shadow: 0 0 10px rgba(0,229,255,0.6); }
+    .p2-meta { color: #ff4d8d; text-shadow: 0 0 10px rgba(255,42,109,0.6); flex-direction: row-reverse; }
+
+    .hp-track {
+      position: relative; height: 28px; background: #1d2033;
+      border-radius: 6px; overflow: hidden; border: 3px solid #e2e8f0;
+      transform: skewX(-16deg);
+      box-shadow: inset 0 4px 8px rgba(0,0,0,0.6);
+    }
+    .p2-hud .hp-track { transform: skewX(16deg); }
+    .hp-trail { position: absolute; top: 0; bottom: 0; background: #ffbe0b; transition: width 0.55s ease; }
+    .hp-fill {
+      position: absolute; top: 0; bottom: 0; transition: width 0.14s ease;
+      box-shadow: inset 0 3px 6px rgba(255,255,255,0.4);
+    }
+    #p1HpTrail, #p1HpFill { left: 0; }
+    #p1HpFill { background: linear-gradient(90deg, #0077b6, #00e5ff, #90e0ef); }
+    #p2HpTrail, #p2HpFill { right: 0; }
+    #p2HpFill { background: linear-gradient(270deg, #c9184a, #ff2a6d, #ff85a1); }
+
+    .ex-row { display: flex; align-items: center; gap: 10px; }
+    .p2-hud .ex-row { flex-direction: row-reverse; }
+    .ex-track {
+      flex: 1; height: 14px; background: #12172b; border-radius: 4px;
+      border: 2px solid #ffd166; overflow: hidden; transform: skewX(-16deg);
+    }
+    .p2-hud .ex-track { transform: skewX(16deg); }
+    .ex-fill {
+      height: 100%; width: 0%;
+      background: repeating-linear-gradient(45deg, #ffbe0b 0 10px, #fb5607 10px 20px);
+      transition: width 0.22s ease;
+    }
+    .ex-fill.maxed {
+      background: linear-gradient(90deg, #ff006e, #ffbe0b, #00f5d4, #ff006e);
+      background-size: 200% 100%; animation: rainbowFlow 1s linear infinite;
+    }
+    .ex-text { font-size: 0.9rem; font-weight: 900; color: #ffd166; min-width: 60px; text-align: center; }
+
+    .center-hud { display: flex; align-items: center; justify-content: center; gap: 7px; }
+    .timer-box {
+      background: radial-gradient(circle, #222e59 0%, #0d1329 100%);
+      border: 3px solid #ffd166; border-radius: 14px;
+      text-align: center; padding: 4px 12px; min-width: 78px;
+      font-size: 2.1rem; font-weight: 900; font-style: italic; color: #ffd166;
+      text-shadow: 0 0 12px rgba(255,209,102,0.7);
+    }
+    .hud-icon-btn {
+      background: #1c264a; color: #fff; border: 2px solid #5a72bd;
+      border-radius: 11px; width: 42px; height: 42px; font-size: 1.15rem; font-weight: 900;
+    }
+    .hud-icon-btn.muted { opacity: 0.55; border-color: #ef476f; }
+
+    /* 中央霓虹格鬥舞台 */
+    .arena {
+      position: relative; height: 34vh; min-height: 205px;
+      background: radial-gradient(ellipse at 50% 20%, #263a7a 0%, #121b3d 58%, #090d1f 100%);
+      display: flex; align-items: flex-end; justify-content: space-around;
+      padding-bottom: 18px; overflow: hidden; border-bottom: 3px solid #00e5ff;
+      box-shadow: inset 0 -20px 40px rgba(0,229,255,0.14);
+    }
+    .spotlight {
+      position: absolute; top: -40px; width: 220px; height: 140%;
+      pointer-events: none; transform-origin: top center; z-index: 1;
+      background: linear-gradient(180deg, rgba(0,229,255,0.38) 0%, transparent 82%);
+      clip-path: polygon(40% 0%, 60% 0%, 100% 100%, 0% 100%);
+    }
+    .spot-left { left: 14%; animation: sweepLeft 5.2s ease-in-out infinite; }
+    .spot-right {
+      right: 14%;
+      background: linear-gradient(180deg, rgba(255,42,109,0.38) 0%, transparent 82%);
+      animation: sweepRight 4.8s ease-in-out infinite;
+    }
+    .arena-pillars {
+      position: absolute; inset: 0; pointer-events: none; z-index: 1; opacity: 0.25;
+      background-image:
+        linear-gradient(90deg, transparent 0 8%, rgba(0,229,255,0.5) 8% 8.5%, transparent 8.5% 91.5%, rgba(255,42,109,0.5) 91.5% 92%, transparent 92%),
+        radial-gradient(circle at 50% 48%, rgba(255,190,11,0.35) 0 80px, transparent 82px);
+    }
+    .stage-floor {
+      position: absolute; bottom: 0; left: -20%; right: -20%; height: 40%;
+      background:
+        linear-gradient(180deg, rgba(0,229,255,0.22) 0%, rgba(11,16,38,0.95) 28%),
+        repeating-linear-gradient(90deg, rgba(0,229,255,0.28) 0 2px, transparent 2px 72px),
+        repeating-linear-gradient(0deg, rgba(255,42,109,0.24) 0 2px, transparent 2px 34px);
+      transform: perspective(360px) rotateX(48deg);
+      transform-origin: bottom center;
+      border-top: 2px solid rgba(0,229,255,0.7);
+      z-index: 2;
+    }
+    #fxCanvas {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 15;
+    }
+
+    .fighter-wrap {
+      position: relative; width: 170px; height: 170px;
+      display: flex; align-items: center; justify-content: center; z-index: 8;
+    }
+    .fighter-ring {
+      position: absolute; bottom: -2px; width: 146px; height: 28px; border-radius: 50%;
+      border: 3px solid #00e5ff; background: radial-gradient(circle, rgba(0,229,255,0.4), transparent 72%);
+      box-shadow: 0 0 20px #00e5ff; z-index: -1;
+    }
+    .fighter-ring.p2-ring {
+      border-color: #ff2a6d; background: radial-gradient(circle, rgba(255,42,109,0.4), transparent 72%);
+      box-shadow: 0 0 20px #ff2a6d;
+    }
+    .fighter-wrap svg { width: 148px; height: 148px; filter: drop-shadow(0 12px 14px rgba(0,0,0,0.65)); }
+    .p2-svg { transform: scaleX(-1); }
+
+    .shield-dome {
+      position: absolute; inset: -14px; border-radius: 50%;
+      border: 5px solid #00f5d4;
+      background: radial-gradient(circle, rgba(0,245,212,0.12) 40%, rgba(0,245,212,0.52) 100%);
+      box-shadow: 0 0 32px #00f5d4, inset 0 0 18px #00f5d4; display: none; pointer-events: none;
+    }
+    .shield-dome.active { display: block; }
+
+    .combo-badge {
+      position: absolute; top: 16px; font-size: 2rem; font-weight: 900; font-style: italic;
+      color: #ffbe0b; -webkit-text-stroke: 1.5px #000;
+      text-shadow: 0 4px 0 #d90429, 0 0 18px rgba(255,190,11,0.8);
+      opacity: 0; transition: opacity 0.18s, transform 0.18s; z-index: 12;
+    }
+    #p1Combo { left: 26px; }
+    #p2Combo { right: 26px; }
+    .status-toast {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(8,12,28,0.82); padding: 6px 22px; border-radius: 999px;
+      font-size: 1.04rem; font-weight: 800; color: #fff; border: 2px solid rgba(0,229,255,0.45);
+      box-shadow: 0 4px 16px rgba(0,0,0,0.5); white-space: nowrap; z-index: 12;
+    }
+    .vs-watermark {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      font-size: 4.2rem; font-weight: 900; font-style: italic;
+      color: rgba(255,255,255,0.06); letter-spacing: 6px; pointer-events: none; z-index: 3;
+    }
+
+    /* 下方左右雙人操控區 */
+    .controls-area {
+      flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      padding: 12px; background: #080c18;
+    }
+    .player-panel {
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: linear-gradient(180deg, #141c38 0%, #0e1429 100%);
+      border-radius: 20px; padding: 14px;
+      border: 3px solid #2e3b6e; position: relative; overflow: hidden;
+      box-shadow: inset 0 0 24px rgba(0,0,0,0.45);
+    }
+    .player-panel.p1-panel { border-color: #00b4d8; box-shadow: 0 0 18px rgba(0,180,216,0.22); }
+    .player-panel.p2-panel { border-color: #ff2a6d; box-shadow: 0 0 18px rgba(255,42,109,0.22); }
+
+    .skill-row { display: grid; grid-template-columns: 0.92fr 1.38fr; gap: 10px; }
+    .act-btn {
+      padding: 10px 8px; border-radius: 12px; font-size: clamp(0.88rem, 1.15vw, 1.04rem); font-weight: 900;
+      color: #fff; display: flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 4px 0 rgba(0,0,0,0.45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .btn-shield { background: linear-gradient(135deg, #3a86ff, #4361ee); border: 2px solid #90e0ef; }
+    .btn-ult { background: linear-gradient(135deg, #ff006e, #ffbe0b); color: #1a0b00; border: 2px solid #ffe66d; }
+
+    .q-timer-wrap {
+      margin-top: 10px; height: 12px; background: #090d1c; border-radius: 999px;
+      overflow: hidden; border: 1px solid #3c4a82;
+    }
+    .q-timer-fill {
+      height: 100%; width: 100%; background: linear-gradient(90deg, #00f5d4, #ffd166, #ff2a6d);
+      transition: width 0.1s linear;
+    }
+
+    .question-box {
+      flex: 1; margin-top: 8px; background: #192245; border-radius: 16px;
+      padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+      border: 2px solid #304178;
+    }
+    .q-title {
+      font-size: clamp(1.1rem, 1.85vw, 1.48rem); font-weight: 800; line-height: 1.4;
+      color: #fff; min-height: 54px; display: flex; align-items: center;
+    }
+    .q-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .ans-btn {
+      background: linear-gradient(180deg, #162040 0%, #0f162e 100%);
+      color: #f1f5f9; border: 2px solid #00b4d8;
+      border-radius: 12px; padding: 14px 12px; font-size: 1.18rem; font-weight: 800;
+      text-align: left; display: flex; align-items: center; gap: 10px;
+      box-shadow: 0 4px 0 #071329;
+    }
+    .ans-btn:hover:not(:disabled) { filter: brightness(1.22); }
+    .p2-panel .ans-btn { border-color: #ff4d8d; box-shadow: 0 4px 0 #2b091a; }
+    .ans-letter {
+      background: linear-gradient(135deg, #00b4d8, #3a86ff); color: #fff;
+      width: 34px; height: 34px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 900; flex-shrink: 0;
+    }
+    .p2-panel .ans-letter { background: linear-gradient(135deg, #ff2a6d, #d90429); }
+
+    .panel-overlay {
+      position: absolute; inset: 0; background: rgba(8,12,26,0.86);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 1.85rem; font-weight: 900; z-index: 6; text-align: center; gap: 8px;
+    }
+    .panel-overlay.show { display: flex; }
+
+    .ai-box {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; background: #192245; border-radius: 16px; border: 2px dashed #ff4d8d;
+    }
+    .ai-box h3 { font-size: 1.55rem; color: #ff4d8d; text-shadow: 0 0 12px rgba(255,42,109,0.5); }
+    .ai-box p { font-size: 1.12rem; color: #d8e2ff; text-align: center; padding: 0 14px; }
+
+    /* 彈窗 */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(6,10,22,0.92);
+      display: none; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; z-index: 90; padding: 24px;
+    }
+    .modal-card {
+      background: #182140; border: 3px solid #3c5091; border-radius: 20px;
+      padding: 24px; width: 100%; max-width: 860px; max-height: 85vh; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 14px;
+      box-shadow: 0 16px 48px rgba(0,0,0,0.7);
+    }
+    .modal-card h2 { color: #ffd166; font-size: 1.7rem; }
+    .wrong-item, .bank-item {
+      background: #10162c; border-left: 5px solid #00e5ff; padding: 12px 14px;
+      border-radius: 10px; line-height: 1.6; font-size: 1rem;
+    }
+    .wrong-item { border-left-color: #ff2a6d; }
+    .bank-item { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .wrong-item b.ans-ok { color: #00f5d4; }
+    .wrong-item b.ans-bad { color: #ff4d8d; }
+
+    .back-btn {
+      padding: 12px 30px; border-radius: 999px; font-size: 1.15rem; font-weight: 900;
+      background: linear-gradient(135deg, #0096c7, #3a86ff); color: #fff;
+      box-shadow: 0 4px 0 #184e77;
+    }
+    .sm-btn { padding: 6px 12px; border-radius: 8px; font-size: 0.9rem; font-weight: 800; color: #fff; }
+    .file-input-row {
+      display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+      background: #10162c; padding: 14px; border-radius: 12px;
+    }
+
+    /* ===== 6 角色 3x2 RPG 選角卡與能力條 ===== */
+    .char-list {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .char-card {
+      background: #131a33;
+      border: 3px solid #283563;
+      border-radius: 14px;
+      padding: 7px 6px 8px;
+      width: auto;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .char-card svg { width: 44px; height: 44px; }
+    .char-role {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      margin: 2px 0 4px;
+      background: rgba(255,255,255,0.1);
+      color: #ffd166;
+    }
+    .stat-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin: 3px 2px 4px;
+      text-align: left;
+    }
+    .stat-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.66rem;
+      color: #b8c7ee;
+    }
+    .stat-row span { width: 14px; font-weight: 700; }
+    .stat-track {
+      flex: 1;
+      height: 5px;
+      background: rgba(255,255,255,0.12);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .stat-fill { height: 100%; border-radius: 99px; }
+    .stat-hp { background: linear-gradient(90deg, #06d6a0, #52b788); }
+    .stat-atk { background: linear-gradient(90deg, #ff6b6b, #ffbe0b); }
+    .stat-ex { background: linear-gradient(90deg, #00e5ff, #9b5de5); }
+    .char-perk {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #72efdd;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ===== 戰鬥舞台新特效：滿氣光環、回血翡翠光暈、縮小變身 ===== */
+    .fighter-avatar-inner {
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s;
+      transform-origin: center bottom;
+    }
+    .fighter-wrap.shrunk-fx .fighter-avatar-inner {
+      transform: scale(0.62) translateY(20px);
+      filter: drop-shadow(0 0 14px #ff006e) saturate(1.3);
+    }
+    .debuff-badge {
+      position: absolute;
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #fff;
+      background: linear-gradient(90deg, #ff006e, #ffbe0b);
+      box-shadow: 0 0 12px rgba(255, 0, 110, 0.85);
+      white-space: nowrap;
+      z-index: 20;
+      display: none;
+      animation: debuffPulse 0.6s infinite alternate;
+    }
+    .debuff-badge.show { display: block; }
+    @keyframes debuffPulse {
+      from { transform: translateX(-50%) scale(0.95); }
+      to   { transform: translateX(-50%) scale(1.06); }
+    }
+
+    .fighter-wrap.ex-max-aura .fighter-ring {
+      border-color: #ffbe0b !important;
+      box-shadow: 0 0 28px #ffbe0b, 0 0 54px rgba(255, 190, 11, 0.75) !important;
+      animation: auraPulse 0.75s infinite alternate;
+    }
+    @keyframes auraPulse {
+      from { transform: scale(0.95); opacity: 0.85; }
+      to   { transform: scale(1.12); opacity: 1; }
+    }
+
+    .fighter-wrap.heal-glow svg {
+      animation: healFlash 0.9s ease-out;
+    }
+    @keyframes healFlash {
+      0%   { filter: drop-shadow(0 0 0px #06d6a0); transform: scale(1); }
+      35%  { filter: drop-shadow(0 0 26px #06d6a0) brightness(1.35); transform: scale(1.1); }
+      100% { filter: drop-shadow(0 12px 14px rgba(0,0,0,0.65)); transform: scale(1); }
+    }
+
+    .fighter-wrap.hit-shrink svg {
+      animation: shrinkWobble 0.55s ease-in-out;
+    }
+    @keyframes shrinkWobble {
+      0%   { transform: scale(1); filter: brightness(2) hue-rotate(40deg); }
+      30%  { transform: scale(1.15, 0.75); }
+      60%  { transform: scale(0.65, 1.1); }
+      100% { transform: scale(1); filter: none; }
+    }
+  
+    .modal-card > * { flex-shrink: 0; }
+    #netBox { display:none; gap:8px; flex-wrap:wrap; justify-content:center; align-items:center; margin:8px 0; }
+    .player-panel:only-child, .controls-area.solo > * { grid-column:1 / -1; }
+    #netBox input { width:9em; padding:10px; border-radius:10px; font-size:1.1rem; user-select:text; -webkit-user-select:text; }
+    @media (max-width:760px), (max-height:520px) {
+      #lobby { overflow-y:auto; justify-content:flex-start; }
+      #lobby > * { flex-shrink:0; }
+      #gameScreen { overflow-y:auto; }
+      .modal-backdrop { padding:8px; } .modal-card { padding:14px; max-height:94vh; }
+      .ans-btn { min-height:48px; }
+      .lobby-top-bar { position:static; flex-wrap:wrap; justify-content:center; }
+      .btn-row { flex-wrap:wrap; justify-content:center; }
+    }
+    @media (max-width:760px) and (orientation:portrait) {
+      .char-list { grid-template-columns:repeat(2,1fr); }
+      #timerBox { font-size:1.3rem; min-width:0; padding:2px 8px; }
+      .char-grid { display:flex; flex-direction:column; width:100%; }
+      .char-picker { width:100%; }
+      .hud-bar { padding:6px; gap:4px; }
+      .fighter-hud { min-width:0; flex:1; font-size:.75rem; }
+      .fighter-meta { font-size:.75rem; flex-direction:column; white-space:nowrap; }
+      #p1NameHud, #p2NameHud { max-width:10em; overflow:hidden; text-overflow:ellipsis; }
+      .hud-icon-btn { width:30px; height:30px; }
+      .controls-area { grid-template-columns:1fr !important; }
+      .ans-grid, [id$="QOpts"] { grid-template-columns:1fr !important; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="flashOverlay"></div>
+
+<!-- ==================== 1. 大廳畫面 ==================== -->
+<div id="lobby">
+  <div class="lobby-top-bar">
+    <button class="lobby-top-btn" id="lobbyBgmBtn" onclick="toggleBgm()">🎵 配樂：開</button>
+    <button class="lobby-top-btn" id="lobbyMuteBtn" onclick="toggleSound()">🔊 音效：開</button>
+    <button class="lobby-top-btn" onclick="openBankModal()">📂 管理／匯入題庫</button>
+  </div>
+  <h1>⚡ 數學能量大亂鬥 ⚡</h1>
+
+  <div class="lobby-section">
+    <div class="lobby-label">① 選擇對戰模式</div>
+    <div class="btn-row">
+      <button class="opt-btn selected" data-mode="cpu">🤖 1P vs 電腦（單人練習）</button>
+      <button class="opt-btn mode-pvp" data-mode="pvp">⚔️ 1P vs 2P（大螢幕雙人對戰）</button>
+      <button class="opt-btn" data-mode="online">🌐 連線對戰（兩台裝置）</button>
+    </div>
+  </div>
+
+  <div class="lobby-section">
+    <div class="lobby-label">② 選擇題庫與難度分級</div>
+    <div class="btn-row">
+      <select id="bankSelector" class="bank-select" onchange="onSelectBank(this.value)"></select>
+    </div>
+    <div class="btn-row" id="diffBtnRow">
+      <button class="opt-btn selected" data-diff="easy">🟢 簡易（20秒）</button>
+      <button class="opt-btn" data-diff="normal">🟡 普通（20秒）</button>
+      <button class="opt-btn" data-diff="all">⚡ 全部混出（20秒）</button>
+    </div>
+  </div>
+
+  <div class="char-grid">
+    <div class="char-picker p1-box">
+      <div class="lobby-label" style="color:#00e5ff;">1P 藍隊選擇角色（含專屬大招）</div>
+      <div class="char-list" id="p1CharList"></div>
+    </div>
+    <div class="char-picker p2-box">
+      <div class="lobby-label" style="color:#ff4d8d;" id="p2PickerLabel">電腦 AI 選擇角色（含專屬大招）</div>
+      <div class="char-list" id="p2CharList"></div>
+    </div>
+  </div>
+
+  <div id="netBox">
+      <button class="opt-btn" onclick="createRoom()">建立房間（當 1P）</button>
+      <input id="roomInput" inputmode="numeric" maxlength="4" placeholder="4 位代碼">
+      <button class="opt-btn" onclick="joinRoom()">加入房間（當 2P）</button>
+      <b id="netMsg" style="width:100%; text-align:center; color:#ffd166;"></b>
+    </div>
+    <button id="startBtn">START！開始熱血對戰</button>
+</div>
+
+<!-- ==================== 2. 戰鬥主畫面 ==================== -->
+<div id="gameScreen">
+  <div class="hud-bar">
+    <div class="fighter-hud p1-hud">
+      <div class="fighter-meta p1-meta">
+        <span id="p1NameHud">1P 數值柴犬</span>
+        <span id="p1HpText">100 / 100</span>
+      </div>
+      <div class="hp-track" id="p1HpTrack">
+        <div class="hp-trail" id="p1HpTrail" style="width:100%;"></div>
+        <div class="hp-fill" id="p1HpFill" style="width:100%;"></div>
+      </div>
+      <div class="ex-row">
+        <span class="ex-text" id="p1ExText">氣 0%</span>
+        <div class="ex-track"><div class="ex-fill" id="p1ExFill"></div></div>
+      </div>
+    </div>
+
+    <div class="center-hud">
+      <button class="hud-icon-btn" id="gameBgmBtn" onclick="toggleBgm()" title="熱血配樂開關">🎵</button>
+      <button class="hud-icon-btn" id="gameMuteBtn" onclick="toggleSound()" title="打擊音效開關">🔊</button>
+      <div class="timer-box" id="timerBox">480</div>
+      <button class="hud-icon-btn" id="pauseBtn" onclick="togglePause()" title="暫停/繼續">⏸</button>
+    </div>
+
+    <div class="fighter-hud p2-hud">
+      <div class="fighter-meta p2-meta">
+        <span id="p2NameHud">電腦 圓周貓咪</span>
+        <span id="p2HpText">100 / 100</span>
+      </div>
+      <div class="hp-track" id="p2HpTrack">
+        <div class="hp-trail" id="p2HpTrail" style="width:100%;"></div>
+        <div class="hp-fill" id="p2HpFill" style="width:100%;"></div>
+      </div>
+      <div class="ex-row">
+        <span class="ex-text" id="p2ExText">氣 0%</span>
+        <div class="ex-track"><div class="ex-fill" id="p2ExFill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 霓虹格鬥舞台 -->
+  <div class="arena" id="arena">
+    <div class="spotlight spot-left"></div>
+    <div class="spotlight spot-right"></div>
+    <div class="arena-pillars"></div>
+    <div class="vs-watermark">VS</div>
+    <div class="stage-floor"></div>
+    <canvas id="fxCanvas"></canvas>
+
+    <div class="combo-badge" id="p1Combo"></div>
+    <div class="status-toast" id="statusToast">連對 2 題且前半段秒答，必出 ⚡ 暴擊傷害！</div>
+    <div class="combo-badge" id="p2Combo"></div>
+
+    <div class="fighter-wrap float-idle" id="p1Wrap">
+      <div class="debuff-badge" id="p1Debuff">🔍 縮小 -25%攻</div>
+      <div class="fighter-ring"></div>
+      <div class="shield-dome" id="p1Shield"></div>
+      <div class="fighter-avatar-inner" id="p1Avatar"></div>
+    </div>
+    <div class="fighter-wrap float-idle" id="p2Wrap">
+      <div class="debuff-badge" id="p2Debuff">🔍 縮小 -25%攻</div>
+      <div class="fighter-ring p2-ring"></div>
+      <div class="shield-dome" id="p2Shield"></div>
+      <div class="fighter-avatar-inner" id="p2Avatar"></div>
+    </div>
+  </div>
+
+  <div class="controls-area">
+    <div class="player-panel p1-panel">
+      <div class="panel-overlay" id="p1Overlay"></div>
+      <div class="skill-row">
+        <button class="act-btn btn-shield" id="p1ShieldBtn" onclick="activateShield('p1')">🛡 絕對護盾（限1次）</button>
+        <button class="act-btn btn-ult" id="p1UltBtn" disabled onclick="triggerUltQuestion('p1')">💥 柴犬超級流星拳</button>
+      </div>
+      <div class="q-timer-wrap"><div class="q-timer-fill" id="p1QTimer"></div></div>
+      <div class="question-box">
+        <div class="q-title" id="p1QTitle">準備出題...</div>
+        <div class="q-options" id="p1QOpts"></div>
+      </div>
+    </div>
+
+    <div class="player-panel p2-panel">
+      <div class="panel-overlay" id="p2Overlay"></div>
+      <div class="skill-row" id="p2SkillRow">
+        <button class="act-btn btn-shield" id="p2ShieldBtn" onclick="activateShield('p2')">🛡 絕對護盾（限1次）</button>
+        <button class="act-btn btn-ult" id="p2UltBtn" disabled onclick="triggerUltQuestion('p2')">💥 黃金圓規龍捲風</button>
+      </div>
+      <div class="q-timer-wrap" id="p2QTimerWrap"><div class="q-timer-fill" id="p2QTimer"></div></div>
+      <div class="question-box" id="p2QBox">
+        <div class="q-title" id="p2QTitle">準備出題...</div>
+        <div class="q-options" id="p2QOpts"></div>
+      </div>
+      <div class="ai-box" id="aiStatusBox" style="display:none;">
+        <h3>🤖 電腦 AI 運作中</h3>
+        <p id="aiStatusText">正在蓄力準備出招...</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 第一段：KOF 風格大絕招定格特寫 -->
+<div id="ultSplash">
+  <div class="cutin-banner" id="cutinBanner">
+    <div id="ultCharSvg"></div>
+    <div class="cutin-text-wrap">
+      <div class="cutin-caster">
+        <span class="cutin-tag">超必殺技</span>
+        <span id="ultCasterName">1P 數值柴犬</span>
+      </div>
+      <h2 id="ultText">柴犬超級流星拳！</h2>
+    </div>
+  </div>
+</div>
+
+<!-- K.O. 定格字樣 -->
+<div id="koOverlay"><div class="ko-text" id="koText">K.O.!</div></div>
+
+<!-- 暫停遮罩 -->
+<div class="modal-backdrop" id="pauseModal">
+  <h2 style="font-size:3.2rem; color:#ffd166;">⏸ 比賽暫停</h2>
+  <p style="font-size:1.2rem; color:#d8e2ff;">時間、題目倒數、配樂與電腦 AI 皆已暫停</p>
+  <div class="btn-row">
+    <button class="back-btn" onclick="togglePause()">▶ 繼續對戰</button>
+    <button class="back-btn" style="background:#3c4a82;" onclick="backToLobby()">回到大廳</button>
+  </div>
+</div>
+
+<!-- 結算畫面 -->
+<div class="modal-backdrop" id="resultModal">
+  <h2 id="resultTitle" style="font-size:clamp(2.4rem,6vw,4.2rem); color:#ffd166; font-style:italic; text-shadow:0 6px 0 #d90429;">1P 勝利！</h2>
+  <div id="resultStats" style="font-size:1.3rem; text-align:center; line-height:1.9;"></div>
+  <div class="btn-row">
+    <button class="back-btn" style="background:linear-gradient(135deg,#f77f00,#fcbf49); color:#1a0e00;" onclick="openWrongModal()">📖 查看錯題回顧</button>
+    <button class="back-btn" onclick="startGame()">再戰一場</button>
+    <button class="back-btn" style="background:#3c4a82;" onclick="backToLobby()">回到大廳</button>
+  </div>
+</div>
+
+<!-- 錯題回顧視窗 -->
+<div class="modal-backdrop" id="wrongModal">
+  <div class="modal-card">
+    <h2>📖 本場錯題回顧（老師檢討用）</h2>
+    <div id="wrongList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    <div style="text-align:right;">
+      <button class="back-btn" onclick="document.getElementById('wrongModal').style.display='none'">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 多題庫管理視窗 -->
+<div class="modal-backdrop" id="bankModal">
+  <div class="modal-card">
+    <h2>📂 多題庫抽屜管理（永久記憶於本機瀏覽器）</h2>
+    <div class="file-input-row">
+      <button class="opt-btn" onclick="downloadCsvTemplate()">⬇ 下載 CSV 範本</button>
+      <label class="opt-btn" style="background:#00f5d4; color:#06211d; border-color:#00f5d4; cursor:pointer;">
+        ➕ 匯入 CSV 建立新題庫
+        <input type="file" id="csvFileInput" accept=".csv" style="display:none;" onchange="importCsvAsNewBank(event)" />
+      </label>
+    </div>
+    <p style="font-size:0.92rem; color:#9eb3e6;">
+      每次匯入都會自動以「檔名」建立一個新題庫並永久儲存，不會覆蓋舊題庫。支援難度寫 <code>easy/normal</code> 或 <code>簡易/普通</code>，亦支援含千分位逗號與不等號的數學題。
+    </p>
+    <textarea id="pasteBox" rows="5" style="width:100%; padding:10px; border-radius:10px; background:#0d1326; color:#fff; border:2px solid #35457a; user-select:text; -webkit-user-select:text; flex-shrink:0;" placeholder="也可以從 Excel 或 Google 試算表複製後貼在這裡，每列一題：&#10;難度、題目、A、B、C、D、答案（難度欄可省略）"></textarea>
+    <button class="opt-btn" onclick="importPasted()">用貼上的內容建立題庫</button>
+    <div id="savedBanksList" style="display:flex; flex-direction:column; gap:10px;"></div>
+    <div id="bankPreviewBox" style="display:none; background:#0d1326; padding:12px; border-radius:12px; max-height:55vh; min-height:240px; overflow-y:auto; flex-shrink:0; -webkit-overflow-scrolling:touch;"></div>
+    <div style="text-align:right;">
+      <button class="back-btn" onclick="document.getElementById('bankModal').style.display='none'">完成</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+ * 0. 安全字串轉義與標準 CSV 解析工具
+ * ===================================================================== */
+function escapeHtml(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function parseCsvLine(line) {
+  const cols = [];
+  let cur = "", inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { cur += ch; }
+    } else {
+      if (ch === '"') { inQuotes = true; }
+      else if (ch === ",") { cols.push(cur.trim()); cur = ""; }
+      else { cur += ch; }
+    }
+  }
+  cols.push(cur.trim());
+  return cols;
+}
+
+/* =====================================================================
+ * 1. 多題庫儲存系統（LocalStorage，沿用原鍵值保留既有題庫）
+ * ===================================================================== */
+const STORAGE_KEY = "MATH_FIGHTER_BANKS_V2";
+const LETTERS = ["A", "B", "C", "D"];
+const DIFF_TIME = { easy: 20, normal: 20, all: 20 };
+
+/* ===== 翰林六年級上學期（第五～八單元）：概念優先＋輕量心算自動出題 ===== */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const pick = arr => arr[R(0, arr.length - 1)];
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = R(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const N = v => String(Math.round(v * 100) / 100);
+
+function mk(q, right, wrongs, unit = "") {
+  const set = [N(right)];
+  for (const w of wrongs) {
+    if (Number.isFinite(w) && w > 0 && !set.includes(N(w)) && set.length < 4) set.push(N(w));
+  }
+  for (let k = 1; set.length < 4; k++) {
+    if (!set.includes(N(right + k))) set.push(N(right + k));
+  }
+  const opts = shuffle(set);
+  return { q, options: opts.map(x => x + unit), ans: opts.indexOf(N(right)) };
+}
+
+function mkS(q, right, wrongs) {
+  const set = [right];
+  for (const w of wrongs) {
+    if (w && !set.includes(w) && set.length < 4) set.push(w);
+  }
+  const options = shuffle(set);
+  return { q, options, ans: options.indexOf(right) };
+}
+
+const PI = 3.14;
+
+/* 各單元題庫定義：結合「核心概念題（免複雜計算）」與「好算數字自動出題（每場更新）」 */
+const UNIT_DEFS = [
+  {
+    id: "u5",
+    name: "五、兩量關係",
+    fixed: {
+      easy: [
+        { q: "「小明的錢是小華的 3 倍」，哪一個是基準量（當作 1）？", options: ["小明", "小華", "兩人的和", "兩人的差"], ans: 1 },
+        { q: "「紅繩長度是藍繩的 2 倍」，基準量是哪一條？", options: ["藍繩", "紅繩", "一樣長", "無法判斷"], ans: 0 },
+        { q: "在比較兩個數量時，基準量通常當作數字多少？", options: ["0", "1", "10", "100"], ans: 1 },
+        { q: "「哥哥體重是弟弟的 1.5 倍」，誰是比較量？", options: ["哥哥", "弟弟", "兩人一樣重", "無法判斷"], ans: 0 },
+        { q: "「甲是乙的 4 倍」，如果把乙當作 1，那甲是多少？", options: ["1", "3", "4", "5"], ans: 2 },
+        { q: "「蘋果重 2 公斤，是橘子的 2 倍」，哪一個是基準量？", options: ["蘋果", "橘子", "2 公斤", "一樣重"], ans: 1 },
+        { q: "已知「基準量」和「比值」，求「比較量」要怎麼算？", options: ["基準量 × 比值", "基準量 ÷ 比值", "基準量 ＋ 比值", "基準量 － 比值"], ans: 0 },
+        { q: "已知「比較量」和「比值」，求「基準量」要怎麼算？", options: ["比較量 × 比值", "比較量 ÷ 比值", "比較量 ＋ 比值", "比較量 － 比值"], ans: 1 }
+      ],
+      normal: [
+        { q: "哥哥體重是弟弟的 2 倍，兩人體重「合起來」是弟弟的幾倍？", options: ["1 倍", "2 倍", "3 倍", "4 倍"], ans: 2 },
+        { q: "紅繩是藍繩的 1.4 倍，紅繩比藍繩「多」幾倍？", options: ["0.4 倍", "1.4 倍", "2.4 倍", "0.6 倍"], ans: 0 },
+        { q: "小華有 1 份錢，小明是小華的 3 倍，兩人「相差」幾份？", options: ["1 份", "2 份", "3 份", "4 份"], ans: 1 },
+        { q: "媽媽年齡是兒子的 4 倍，兩人年齡和是兒子的幾倍？", options: ["3 倍", "4 倍", "5 倍", "6 倍"], ans: 2 },
+        { q: "大水管出水量是小水管的 1.8 倍，大水管比小水管多幾倍？", options: ["0.8 倍", "1.8 倍", "2.8 倍", "0.2 倍"], ans: 0 },
+        { q: "甲是乙的 0.6 倍，甲和乙「合起來」是乙的幾倍？", options: ["0.4 倍", "0.6 倍", "1.6 倍", "2.6 倍"], ans: 2 },
+        { q: "甲是乙的 0.7 倍，乙比甲「多」了乙的幾倍？", options: ["0.3 倍", "0.7 倍", "1.3 倍", "1.7 倍"], ans: 0 }
+      ]
+    },
+    gens: {
+      easy: [
+        () => { const k = R(2, 8), b = R(2, 9); return mk(`藍繩長 ${b} 公尺，紅繩是藍繩的 ${k} 倍，紅繩長幾公尺？`, b * k, [b + k, b * (k + 1), b * (k - 1)], " 公尺"); },
+        () => { const k = R(2, 8), b = R(2, 9); return mk(`小明有 ${b * k} 元，是小華的 ${k} 倍，小華有幾元？`, b, [b * k - k, b + k, b * 2], " 元"); },
+        () => { const k = R(2, 8), b = R(2, 9); return mk(`甲是 ${b * k}，乙是 ${b}，甲是乙的幾倍？`, k, [b * k - b, k + 1, k - 1], " 倍"); }
+      ],
+      normal: [
+        () => { const k = R(2, 5), b = R(2, 10); return mk(`哥哥的錢是弟弟的 ${k} 倍，兩人共 ${b * (k + 1)} 元，弟弟有幾元？`, b, [b * k, b + k, b * (k + 1)], " 元"); },
+        () => { const k = R(3, 6), b = R(2, 10); return mk(`紅繩是藍繩的 ${k} 倍，紅繩比藍繩長 ${b * (k - 1)} 公尺，藍繩長幾公尺？`, b, [b * k, b * (k - 1), b + 2], " 公尺"); },
+        () => { const t = pick([12, 15, 16, 18, 22, 25, 35]); return mk(`甲是乙的 ${N(t / 10)} 倍，甲和乙的和是乙的幾倍？`, (t + 10) / 10, [t / 10, (t - 10) / 10, (t + 20) / 10], " 倍"); },
+        () => { const k = R(2, 4), b = R(2, 9) * 10; return mk(`外套價錢是帽子的 ${k} 倍，買一件外套和一頂帽子共 ${b * (k + 1)} 元，帽子幾元？`, b, [b * k, b + 10, b * 2], " 元"); }
+      ]
+    }
+  },
+  {
+    id: "u6",
+    name: "六、圓周長與扇形周長",
+    fixed: {
+      easy: [
+        { q: "任何圓的「圓周長 ÷ 直徑」，大約都會等於多少？", options: ["3.14", "2", "1.57", "6.28"], ans: 0 },
+        { q: "已知圓的「直徑」，圓周長的計算公式是？", options: ["直徑 × 3.14", "直徑 × 2 × 3.14", "直徑 ÷ 3.14", "直徑 × 直徑 × 3.14"], ans: 0 },
+        { q: "已知圓的「半徑」，圓周長的計算公式是？", options: ["半徑 × 3.14", "半徑 × 2 × 3.14", "半徑 × 半徑 × 3.14", "半徑 ÷ 2 × 3.14"], ans: 1 },
+        { q: "大圓的直徑是小圓的 2 倍，大圓的「圓周率」是小圓的幾倍？", options: ["一樣大（1 倍）", "2 倍", "4 倍", "一半"], ans: 0 },
+        { q: "圓的直徑變成原來的 3 倍，圓周長會變成原來的幾倍？", options: ["3 倍", "6 倍", "9 倍", "不變"], ans: 0 },
+        { q: "圓的半徑變成原來的 2 倍，圓周長會變成原來的幾倍？", options: ["2 倍", "4 倍", "6 倍", "不變"], ans: 0 },
+        { q: "「半圓」的圓心角是幾度？", options: ["90 度", "180 度", "270 度", "360 度"], ans: 1 },
+        { q: "「1/4 圓」扇形的圓心角是幾度？", options: ["45 度", "60 度", "90 度", "120 度"], ans: 2 },
+        { q: "「1/6 圓」扇形的圓心角是幾度？", options: ["45 度", "60 度", "90 度", "120 度"], ans: 1 },
+        { q: "計算「扇形周長」時，除了弧長之外，還要加上什麼？", options: ["1 條半徑", "2 條半徑", "1 條圓周長", "不需要再加"], ans: 1 },
+        { q: "圓心角 120 度的扇形，是幾分之幾圓？", options: ["1/2 圓", "1/3 圓", "1/4 圓", "1/6 圓"], ans: 1 }
+      ],
+      normal: [
+        { q: "半徑 10 公分的半圓，它的「周長」列式哪一個正確？", options: ["10 × 3.14 + 10 × 2", "10 × 3.14", "10 × 2 × 3.14", "10 × 3.14 + 10"], ans: 0 },
+        { q: "半徑 8 公分的 1/4 圓扇形，它的「周長」列式哪一個正確？", options: ["8 × 2 × 3.14 × 1/4 + 8 × 2", "8 × 2 × 3.14 × 1/4", "8 × 3.14 × 1/4 + 8", "8 × 8 × 3.14 × 1/4"], ans: 0 },
+        { q: "圓心角 270 度的扇形，是幾分之幾圓？", options: ["1/4 圓", "2/3 圓", "3/4 圓", "5/6 圓"], ans: 2 },
+        { q: "圓心角 45 度的扇形，是幾分之幾圓？", options: ["1/4 圓", "1/6 圓", "1/8 圓", "1/12 圓"], ans: 2 },
+        { q: "兩個圓的直徑相差 1 公分，它們的圓周長大約相差幾公分？", options: ["1 公分", "2 公分", "3.14 公分", "6.28 公分"], ans: 2 },
+        { q: "輪子在地上滾動 1 圈，前進的距離等於輪子的什麼？", options: ["半徑", "直徑", "圓周長", "圓面積"], ans: 2 },
+        { q: "兩個半徑相同的 1/4 圓扇形，拼起來的圓心角是幾度？", options: ["90 度", "180 度", "270 度", "360 度"], ans: 1 }
+      ]
+    },
+    gens: {
+      easy: [
+        () => { const d = pick([2, 3, 4, 5, 10, 20]); return mk(`直徑 ${d} 公分的圓，圓周長大約是幾公分？（圓周率 3.14）`, d * PI, [d * PI * 2, d * PI / 2, d + PI], " 公分"); },
+        () => { const r = pick([1, 2, 5, 10]); return mk(`半徑 ${r} 公分的圓，圓周長大約是幾公分？（圓周率 3.14）`, 2 * r * PI, [r * PI, 4 * r * PI, r * 2], " 公分"); },
+        () => { const d = pick([2, 3, 5, 10, 20, 100]); return mk(`圓周長是 ${N(d * PI)} 公分的圓，直徑大約是幾公分？（圓周率 3.14）`, d, [d / 2, d * 2, d + 1], " 公分"); }
+      ],
+      normal: [
+        () => { const r = pick([2, 5, 10, 20]); return mk(`半徑 ${r} 公分的半圓，周長大約是幾公分？（圓周率 3.14）`, r * PI + 2 * r, [r * PI, r * PI + r, 2 * r * PI], " 公分"); },
+        () => {
+          const [r, a, arc] = pick([[10, 90, 15.7], [20, 90, 31.4], [4, 90, 6.28], [6, 60, 6.28], [3, 120, 6.28], [15, 120, 31.4]]);
+          return mk(`扇形半徑 ${r} 公分、圓心角 ${a} 度，弧長大約是幾公分？（圓周率 3.14）`, arc, [arc + 2 * r, arc * 2, arc + r], " 公分");
+        },
+        () => {
+          const [r, a, arc] = pick([[10, 90, 15.7], [20, 90, 31.4], [4, 90, 6.28], [6, 60, 6.28], [3, 120, 6.28], [10, 180, 31.4]]);
+          return mk(`扇形半徑 ${r} 公分、圓心角 ${a} 度，周長大約是幾公分？（圓周率 3.14）`, arc + 2 * r, [arc, arc + r, 2 * r * PI], " 公分");
+        },
+        () => { const c = pick([20, 30, 40, 50, 60, 100]), n = R(2, 6); return mk(`圓周長 ${c} 公分的輪子，在地上滾動 ${n} 圈，前進幾公分？`, c * n, [c + n, c * (n + 1), c * (n - 1)], " 公分"); },
+        () => { const n = pick([2, 3, 5, 10]); return mk(`直徑 10 公分的輪子滾動 ${n} 圈，前進大約幾公分？（圓周率 3.14）`, 31.4 * n, [10 * n, 3.14 * n, 62.8 * n], " 公分"); }
+      ]
+    }
+  },
+  {
+    id: "u7",
+    name: "七、放大、縮小與比例尺",
+    fixed: {
+      easy: [
+        { q: "把一個 60 度的角放大 3 倍後，新的角度是幾度？", options: ["20 度", "60 度", "120 度", "180 度"], ans: 1 },
+        { q: "把一個三角形縮小為原來的 1/2 倍，它的「對應角」會怎樣變化？", options: ["大小不變", "變成原來的 1/2", "變成原來的 2 倍", "變成原來的 1/4"], ans: 0 },
+        { q: "把一個長方形放大 2 倍，它的「對應邊長」會變成原來的幾倍？", options: ["不變", "2 倍", "4 倍", "1/2 倍"], ans: 1 },
+        { q: "乙圖是甲圖的 3 倍放大圖，那麼甲圖是乙圖的幾倍縮小圖？", options: ["1/3 倍", "3 倍", "1/9 倍", "1/6 倍"], ans: 0 },
+        { q: "把一個正方形的邊長放大 2 倍，它的「面積」會變成原來的幾倍？", options: ["2 倍", "4 倍", "6 倍", "8 倍"], ans: 1 },
+        { q: "把一個正方形的邊長放大 3 倍，它的「面積」會變成原來的幾倍？", options: ["3 倍", "6 倍", "9 倍", "12 倍"], ans: 2 },
+        { q: "把一個正方形的邊長縮小為 1/2 倍，它的「面積」會變成原來的幾倍？", options: ["1/2 倍", "1/4 倍", "2 倍", "不變"], ans: 1 },
+        { q: "比例尺「1：500」表示圖上 1 公分，代表實際長度多少？", options: ["5 公分", "5 公尺", "50 公尺", "500 公尺"], ans: 1 },
+        { q: "比例尺「1：1000」用比值表示是多少？", options: ["1/100", "1/1000", "1000", "1/10000"], ans: 1 },
+        { q: "1 公尺等於 100 公分，那麼 1 公里等於幾公分？", options: ["1000 公分", "10000 公分", "100000 公分", "1000000 公分"], ans: 2 }
+      ],
+      normal: [
+        { q: "把一個長方形放大 4 倍，新圖形的「周長」是原來的幾倍？", options: ["2 倍", "4 倍", "8 倍", "16 倍"], ans: 1 },
+        { q: "比例尺「1：50000」表示圖上 1 公分，代表實際幾公尺？", options: ["50 公尺", "500 公尺", "5000 公尺", "5 公尺"], ans: 1 },
+        { q: "比例尺「1：100000」表示圖上 1 公分，代表實際幾公里？", options: ["0.1 公里", "1 公里", "10 公里", "100 公里"], ans: 1 },
+        { q: "在「1：200」和「1：2000」兩張地圖上，同一間學校畫在哪一張圖上會比較大？", options: ["1：200", "1：2000", "一樣大", "無法比較"], ans: 0 },
+        { q: "圖上 1 公分代表實際 2 公尺，這個比例尺寫成比是多少？", options: ["1：2", "1：20", "1：200", "200：1"], ans: 2 },
+        { q: "兩張地圖的比例尺分別為 1/500 與 1/5000，哪一張縮得比較小？", options: ["1/500", "1/5000", "一樣大", "無法判斷"], ans: 1 }
+      ]
+    },
+    gens: {
+      easy: [
+        () => { const a = R(2, 10), k = R(2, 5); return mk(`邊長 ${a} 公分的正方形放大 ${k} 倍，新邊長是幾公分？`, a * k, [a + k, a * k * k, a * (k + 1)], " 公分"); },
+        () => { const b = R(2, 10), k = R(2, 5); return mk(`長 ${b * k} 公分的線段縮小為 1/${k} 倍，變成幾公分？`, b, [b * k - k, b + k, b * 2], " 公分"); },
+        () => { const cm = R(2, 9), m = R(1, 9); return mk(`比例尺 1：${m * 100}，圖上 ${cm} 公分代表實際幾公尺？`, cm * m, [cm * m * 100, cm + m, cm * m * 10], " 公尺"); }
+      ],
+      normal: [
+        () => { const cm = R(2, 9), m = R(2, 9); return mk(`比例尺 1：${m * 100}，實際 ${cm * m} 公尺在圖上是幾公分？`, cm, [cm * m, cm * 10, cm + m], " 公分"); },
+        () => {
+          const cm = R(2, 5), m = pick([1, 2, 5, 10, 20, 50]);
+          const k = m * 100;
+          return mkS(`圖上 ${cm} 公分代表實際 ${cm * m} 公尺，這張圖的比例尺是多少？`, `1：${k}`, [`1：${k / 10}`, `1：${k * 10}`, `${k}：1`]);
+        },
+        () => { const k = R(2, 4), a = R(2, 10); return mk(`面積 ${a} 平方公分的圖形放大 ${k} 倍（邊長變 ${k} 倍），新面積是幾平方公分？`, a * k * k, [a * k, a + k * k, a * k * 2], " 平方公分"); },
+        () => { const ang = pick([30, 40, 45, 50, 60, 75, 90]), k = R(2, 4); return mk(`一個 ${ang} 度的角放大 ${k} 倍後，對應角是幾度？`, ang, [ang * k, ang + k * 10, 180 - ang], " 度"); }
+      ]
+    }
+  },
+  {
+    id: "u8",
+    name: "八、怎樣解題",
+    fixed: {
+      easy: [
+        // 8-1 間隔問題
+        { q: "在道路一旁「兩端都種樹」，樹的數量和間隔數的關係是？", options: ["樹的數量 ＝ 間隔數 ＋ 1", "樹的數量 ＝ 間隔數 － 1", "樹的數量 ＝ 間隔數", "樹的數量 ＝ 間隔數 × 2"], ans: 0 },
+        { q: "在道路一旁「兩端都不種樹」，樹的數量和間隔數的關係是？", options: ["樹的數量 ＝ 間隔數 ＋ 1", "樹的數量 ＝ 間隔數 － 1", "樹的數量 ＝ 間隔數", "樹的數量 ＝ 間隔數 ÷ 2"], ans: 1 },
+        { q: "沿著「圓形池塘」周圍種樹，樹的數量和間隔數的關係是？", options: ["樹的數量 ＝ 間隔數 ＋ 1", "樹的數量 ＝ 間隔數 － 1", "樹的數量 ＝ 間隔數", "樹的數量 ＝ 間隔數 × 2"], ans: 2 },
+        { q: "把一條繩子剪成 6 段，一共要剪幾刀？", options: ["4 刀", "5 刀", "6 刀", "7 刀"], ans: 1 },
+        // 8-2 數形規則
+        { q: "燈籠按「紅、黃、藍」3 色重複排列，想知道第 10 顆的顏色，要用 10 除以幾？", options: ["2", "3", "4", "10"], ans: 1 },
+        { q: "圖案按「○、△、□、★」每 4 個一組重複排列，算完「餘數是 0（整除）」代表是哪一個？", options: ["○（第 1 個）", "△（第 2 個）", "□（第 3 個）", "★（最後 1 個）"], ans: 3 },
+        { q: "找數列規律：2、5、8、11、( )，括號裡應該填多少？", options: ["13", "14", "15", "16"], ans: 1 },
+        // 8-3 選擇與組合
+        { q: "3 件上衣配 4 件褲子，算出共有幾種穿搭要用什麼算法？", options: ["3 ＋ 4", "3 × 4", "4 － 3", "3 × 4 ÷ 2"], ans: 1 },
+        { q: "4 個人每兩人互相握手一次，甲和乙握手與乙和甲握手算幾次？", options: ["1 次", "2 次", "4 次", "6 次"], ans: 0 },
+        // 8-4 和差問題
+        { q: "已知兩數的「和」與「差」，要怎麼算出「大數」？", options: ["(和 ＋ 差) ÷ 2", "(和 － 差) ÷ 2", "和 ＋ 差", "和 － 差"], ans: 0 },
+        { q: "已知兩數的「和」與「差」，要怎麼算出「小數」？", options: ["(和 ＋ 差) ÷ 2", "(和 － 差) ÷ 2", "和 ÷ 2", "差 ÷ 2"], ans: 1 },
+        { q: "哥哥比弟弟多 8 顆糖，哥哥給弟弟幾顆後，兩人就會一樣多？", options: ["2 顆", "4 顆", "6 顆", "8 顆"], ans: 1 }
+      ],
+      normal: [
+        { q: "在道路一旁「只種一端（一端種、一端不種）」，有 12 個間隔，一共種幾棵樹？", options: ["11 棵", "12 棵", "13 棵", "24 棵"], ans: 1 },
+        { q: "用吸管排相連的正方形，1 個要 4 根，每多 1 個多 3 根，排 10 個要幾根？", options: ["30 根", "31 根", "34 根", "40 根"], ans: 1 },
+        { q: "按「第 1 層 1 顆、第 2 層 2 顆、第 3 層 3 顆…」堆疊積木，共 4 層有幾顆？", options: ["8 顆", "9 顆", "10 顆", "12 顆"], ans: 2 },
+        { q: "點陣排成正方形：圖 1 有 1 顆、圖 2 有 4 顆、圖 3 有 9 顆，圖 5 有幾顆？", options: ["15 顆", "20 顆", "25 顆", "36 顆"], ans: 2 },
+        { q: "4 個人每兩人互相握手一次，一共握了幾次手？", options: ["4 次", "6 次", "8 次", "12 次"], ans: 1 },
+        { q: "5 支球隊進行單循環賽（每兩隊各比 1 場），一共要比幾場？", options: ["5 場", "10 場", "15 場", "20 場"], ans: 1 }
+      ]
+    },
+    gens: {
+      easy: [
+        // 8-1 間隔問題
+        () => { const n = R(5, 20); return mk(`道路一旁「兩端都種樹」，共有 ${n} 個間隔，一共種了幾棵樹？`, n + 1, [n, n - 1, n + 2], " 棵"); },
+        () => { const n = R(6, 20); return mk(`路邊排成一列的路燈，從第 1 盞到第 ${n} 盞共有幾個間隔？`, n - 1, [n, n + 1, n - 2], " 個"); },
+        // 8-2 數形規則
+        () => {
+          const colors = ["紅色", "黃色", "藍色"], k = R(7, 20);
+          const right = colors[(k - 1) % 3];
+          return mkS(`彩旗按「紅、黃、藍」3 色重複排列，第 ${k} 面是什麼顏色？`, right, [...colors.filter(c => c !== right), "綠色"]);
+        },
+        // 8-3 選擇與組合
+        () => { const a = R(2, 5), b = R(2, 6); return mk(`餐廳有 ${a} 種主餐和 ${b} 種飲料，各選 1 種共有幾種搭配？`, a * b, [a + b, a * b + 1, a * b * 2], " 種"); },
+        // 8-4 和差問題
+        () => { const b = R(3, 12), d = pick([2, 4, 6, 8, 10]); return mk(`兩數的和是 ${2 * b + d}，差是 ${d}，大數是多少？`, b + d, [b, b + d + 2, 2 * b]); },
+        () => { const b = R(3, 12), d = pick([2, 4, 6, 8, 10]); return mk(`兩數的和是 ${2 * b + d}，差是 ${d}，小數是多少？`, b, [b + d, b + 2, 2 * b]); }
+      ],
+      normal: [
+        // 8-1 間隔問題（兩端都種、都不種、封閉、第a到第b）
+        () => { const g = pick([5, 10]), n = R(3, 10); return mk(`長 ${g * n} 公尺的道路，每隔 ${g} 公尺種 1 棵樹，兩端都種，共種幾棵樹？`, n + 1, [n, n - 1, n + 2], " 棵"); },
+        () => { const g = pick([5, 10]), n = R(4, 10); return mk(`兩棟大樓相距 ${g * n} 公尺，每隔 ${g} 公尺放 1 盆花，兩端都不放，共放幾盆？`, n - 1, [n, n + 1, n - 2], " 盆"); },
+        () => { const g = pick([5, 10]), n = R(4, 10); return mk(`周長 ${g * n} 公尺的圓形花圃，每隔 ${g} 公尺種 1 棵樹，共種幾棵樹？`, n, [n + 1, n - 1, n + 2], " 棵"); },
+        () => { const g = pick([5, 10]), a = R(2, 5), diff = R(3, 7); return mk(`路燈每 ${g} 公尺一盞，從第 ${a} 盞走到第 ${a + diff} 盞，共走了幾公尺？`, diff * g, [(diff + 1) * g, (diff - 1) * g, (a + diff) * g], " 公尺"); },
+        // 8-2 數形規則（吸管、併排桌、4色循環）
+        () => { const n = pick([4, 5, 6, 8, 10]); return mk(`用吸管排相連的正三角形，1 個要 3 根，每多 1 個多 2 根，排 ${n} 個要幾根？`, 2 * n + 1, [3 * n, 2 * n, 2 * n + 2], " 根"); },
+        () => { const n = pick([4, 5, 6, 8, 10]); return mk(`1 張方桌坐 4 人，併排每多 1 張桌子多坐 2 人，${n} 張方桌併排可坐幾人？`, 2 * n + 2, [4 * n, 2 * n, 2 * n + 4], " 人"); },
+        () => {
+          const colors = ["紅色", "黃色", "藍色", "綠色"], k = R(9, 24);
+          const right = colors[(k - 1) % 4];
+          return mkS(`燈泡按「紅、黃、藍、綠」4 色重複排列，第 ${k} 顆是什麼顏色？`, right, colors.filter(c => c !== right));
+        },
+        // 8-3 選擇與組合（路線、任選2種、握手/比賽）
+        () => { const a = R(2, 5), b = R(2, 5); return mk(`甲地到乙地有 ${a} 條路，乙地到丙地有 ${b} 條路，從甲經乙到丙共有幾種走法？`, a * b, [a + b, a * b + 1, a * b * 2], " 種"); },
+        () => { const n = pick([3, 4, 5, 6]); return mk(`冰店有 ${n} 種口味，任選「2 種不同口味」共有幾種組合？`, n * (n - 1) / 2, [n * (n - 1), n * 2, n + 2], " 種"); },
+        // 8-4 和差問題（生活情境）
+        () => { const b = R(4, 15), d = pick([2, 4, 6, 8, 10]); return mk(`兄妹共有 ${2 * b + d} 元，哥哥比妹妹多 ${d} 元，妹妹有幾元？`, b, [b + d, b + 2, 2 * b], " 元"); },
+        () => { const k = R(2, 12); return mk(`小明比小華多 ${2 * k} 張貼紙，小明要給小華幾張，兩人才會一樣多？`, k, [2 * k, k + 1, k + 2], " 張"); }
+      ]
+    }
+  }
+];
+
+const MIX_BANK = { id: "u_all", name: "綜合：五～八單元混合對戰", isDefault: true, isMix: true, questions: { easy: [], normal: [], hard: [] } };
+const AUTO_BANKS = [
+  ...UNIT_DEFS.map(u => ({ id: u.id, name: u.name, fixed: u.fixed, gens: u.gens, isDefault: true, questions: { easy: [], normal: [], hard: [] } })),
+  MIX_BANK
+];
+const DEFAULT_BANK_DATA = AUTO_BANKS[0];
+
+function refreshAutoBank() {
+  for (const bank of AUTO_BANKS) {
+    if (bank.isMix) continue;
+    for (const d of ["easy", "normal"]) {
+      const seen = new Map();
+      // 先放進核心概念題，確保觀念題佔比夠高
+      for (const item of (bank.fixed[d] || [])) seen.set(item.q, item);
+      // 再補上每場隨機更新數字的輕量計算題（每種題型平均抽題）
+      const list = bank.gens[d] || [];
+      const targetSize = seen.size + Math.max(12, list.length * 3);
+      for (let i = 0; i < 600 && seen.size < targetSize && list.length > 0; i++) {
+        const item = list[i % list.length]();
+        if (!seen.has(item.q)) seen.set(item.q, item);
+      }
+      bank.questions[d] = [...seen.values()];
+    }
+    bank.questions.hard = [];
+  }
+  // 彙整第五～八單元成為綜合混合對戰題庫
+  const unitBanks = AUTO_BANKS.filter(b => !b.isMix);
+  MIX_BANK.questions.easy = shuffle(unitBanks.flatMap(b => b.questions.easy));
+  MIX_BANK.questions.normal = shuffle(unitBanks.flatMap(b => b.questions.normal));
+  MIX_BANK.questions.hard = [];
+}
+refreshAutoBank();
+
+let allBanks = [];
+let activeBankId = DEFAULT_BANK_DATA.id;
+
+function loadBanks() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const custom = raw ? JSON.parse(raw) : [];
+    allBanks = [...AUTO_BANKS, ...custom.map(b => ({ ...b, questions: { easy: b.questions.easy, normal: [...b.questions.normal, ...(b.questions.hard || [])], hard: [] } }))];
+  } catch (e) {
+    allBanks = [...AUTO_BANKS];
+  }
+  if (!allBanks.some(b => b.id === activeBankId)) activeBankId = DEFAULT_BANK_DATA.id;
+  renderBankSelector();
+}
+function saveCustomBanks() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(allBanks.filter(b => !b.isDefault)));
+}
+function getActiveBank() {
+  return allBanks.find(b => b.id === activeBankId) || DEFAULT_BANK_DATA;
+}
+function getPoolForDiff(bank, diff) {
+  if (diff === "all") return [...bank.questions.easy, ...bank.questions.normal, ...bank.questions.hard];
+  return bank.questions[diff] || [];
+}
+function renderBankSelector() {
+  const sel = document.getElementById("bankSelector");
+  sel.innerHTML = allBanks.map(b => {
+    const total = b.questions.easy.length + b.questions.normal.length + b.questions.hard.length;
+    return `<option value="${escapeHtml(b.id)}" ${b.id === activeBankId ? "selected" : ""}>📂 ${escapeHtml(b.name)}（共 ${total} 題）</option>`;
+  }).join("");
+  updateDiffButtonsAvailability();
+}
+function onSelectBank(id) {
+  activeBankId = id;
+  playSFX("click");
+  updateDiffButtonsAvailability();
+}
+function updateDiffButtonsAvailability() {
+  const bank = getActiveBank();
+  const counts = {
+    easy: bank.questions.easy.length,
+    normal: bank.questions.normal.length,
+    hard: bank.questions.hard.length,
+    all: bank.questions.easy.length + bank.questions.normal.length + bank.questions.hard.length
+  };
+  const labels = {
+    easy: `🟢 簡易 (${counts.easy}題・20秒)`,
+    normal: `🟡 普通 (${counts.normal}題・20秒)`,
+    all: `⚡ 全部混出 (${counts.all}題・20秒)`
+  };
+  document.querySelectorAll("[data-diff]").forEach(btn => {
+    const d = btn.dataset.diff;
+    btn.textContent = labels[d];
+    btn.disabled = counts[d] === 0;
+  });
+  if (counts[state.diff] === 0) {
+    state.diff = "all";
+    document.querySelectorAll("[data-diff]").forEach(b => b.classList.toggle("selected", b.dataset.diff === "all"));
+  }
+}
+
+/* =====================================================================
+ * 2. Web Audio API：壓縮器 + 分層打鬥音效 + 角色專屬大招音效 + 動態搖滾配樂
+ * ===================================================================== */
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+const masterComp = audioCtx.createDynamicsCompressor();
+masterComp.threshold.value = -14;
+masterComp.knee.value = 18;
+masterComp.ratio.value = 8;
+masterComp.connect(audioCtx.destination);
+
+const sfxBus = audioCtx.createGain();
+sfxBus.gain.value = 0.85;
+sfxBus.connect(masterComp);
+
+const bgmBus = audioCtx.createGain();
+bgmBus.gain.value = 0.34;
+bgmBus.connect(masterComp);
+
+let soundEnabled = true;
+let bgmEnabled = true;
+let sharedNoiseBuf = null;
+
+function getNoiseBuffer() {
+  if (sharedNoiseBuf) return sharedNoiseBuf;
+  const len = audioCtx.sampleRate * 1.4;
+  const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+  const data = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+  sharedNoiseBuf = buf;
+  return buf;
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById("lobbyMuteBtn").textContent = soundEnabled ? "🔊 音效：開" : "🔇 音效：關";
+  const gBtn = document.getElementById("gameMuteBtn");
+  gBtn.textContent = soundEnabled ? "🔊" : "🔇";
+  gBtn.classList.toggle("muted", !soundEnabled);
+  if (soundEnabled) playSFX("click");
+}
+
+function toggleBgm() {
+  bgmEnabled = !bgmEnabled;
+  document.getElementById("lobbyBgmBtn").textContent = bgmEnabled ? "🎵 配樂：開" : "🔇 配樂：關";
+  const gBtn = document.getElementById("gameBgmBtn");
+  gBtn.textContent = bgmEnabled ? "🎵" : "🔇";
+  gBtn.classList.toggle("muted", !bgmEnabled);
+  if (!bgmEnabled) stopBGM();
+  else if (state.running && !state.paused) startBGM();
+}
+
+function triggerNoise(startTime, dur, filterType, freq, vol, bus = sfxBus, endFreq = null) {
+  const src = audioCtx.createBufferSource();
+  src.buffer = getNoiseBuffer();
+  const filter = audioCtx.createBiquadFilter();
+  filter.type = filterType;
+  filter.frequency.setValueAtTime(freq, startTime);
+  if (endFreq) filter.frequency.exponentialRampToValueAtTime(endFreq, startTime + dur);
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(vol, startTime);
+  g.gain.exponentialRampToValueAtTime(0.001, startTime + dur);
+  src.connect(filter); filter.connect(g); g.connect(bus);
+  src.start(startTime); src.stop(startTime + dur + 0.02);
+}
+
+function playSFX(type, charId = null) {
+  if (!soundEnabled) return;
+  try {
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const now = audioCtx.currentTime;
+
+    if (type === "click") {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "triangle"; osc.frequency.setValueAtTime(680, now);
+      osc.frequency.exponentialRampToValueAtTime(980, now + 0.05);
+      g.gain.setValueAtTime(0.18, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.connect(g); g.connect(sfxBus); osc.start(now); osc.stop(now + 0.07);
+    } else if (type === "light") {
+      triggerNoise(now, 0.06, "bandpass", 1800, 0.2, sfxBus, 600);
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(250, now + 0.03);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.14);
+      g.gain.setValueAtTime(0.42, now + 0.03); g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(g); g.connect(sfxBus); osc.start(now + 0.03); osc.stop(now + 0.16);
+      triggerNoise(now + 0.03, 0.08, "highpass", 1500, 0.3, sfxBus);
+    } else if (type === "heavy") {
+      triggerNoise(now, 0.09, "bandpass", 1400, 0.25, sfxBus, 350);
+      const sub = audioCtx.createOscillator();
+      const sg = audioCtx.createGain();
+      sub.type = "sine"; sub.frequency.setValueAtTime(165, now + 0.04); sub.frequency.exponentialRampToValueAtTime(30, now + 0.25);
+      sg.gain.setValueAtTime(0.62, now + 0.04); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.27);
+      sub.connect(sg); sg.connect(sfxBus); sub.start(now + 0.04); sub.stop(now + 0.28);
+
+      const crunch = audioCtx.createOscillator();
+      const cg = audioCtx.createGain();
+      crunch.type = "sawtooth"; crunch.frequency.setValueAtTime(210, now + 0.04); crunch.frequency.exponentialRampToValueAtTime(55, now + 0.17);
+      cg.gain.setValueAtTime(0.28, now + 0.04); cg.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      crunch.connect(cg); cg.connect(sfxBus); crunch.start(now + 0.04); crunch.stop(now + 0.19);
+      triggerNoise(now + 0.04, 0.14, "lowpass", 2400, 0.38, sfxBus, 500);
+    } else if (type === "crit") {
+      const sub = audioCtx.createOscillator();
+      const sg = audioCtx.createGain();
+      sub.type = "sine"; sub.frequency.setValueAtTime(190, now); sub.frequency.exponentialRampToValueAtTime(28, now + 0.34);
+      sg.gain.setValueAtTime(0.7, now); sg.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      sub.connect(sg); sg.connect(sfxBus); sub.start(now); sub.stop(now + 0.37);
+      triggerNoise(now, 0.22, "bandpass", 2800, 0.42, sfxBus, 700);
+      [587.3, 880, 1174.6, 1760].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sawtooth"; osc.frequency.setValueAtTime(f, now + i * 0.025);
+        g.gain.setValueAtTime(0.16, now + i * 0.025); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.025 + 0.26);
+        osc.connect(g); g.connect(sfxBus); osc.start(now + i * 0.025); osc.stop(now + i * 0.025 + 0.28);
+      });
+    } else if (type === "ultCharge") {
+      // 第一段特寫：KOF 招牌閃光叮聲 + 能量蓄力升頻
+      [1318.5, 1760, 2637].forEach((f, i) => {
+        const ch = audioCtx.createOscillator();
+        const cg = audioCtx.createGain();
+        ch.type = "sine"; ch.frequency.setValueAtTime(f, now + i * 0.03);
+        cg.gain.setValueAtTime(0.28, now + i * 0.03); cg.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        ch.connect(cg); cg.connect(sfxBus); ch.start(now + i * 0.03); ch.stop(now + 0.5);
+      });
+      const sweep = audioCtx.createOscillator();
+      const swg = audioCtx.createGain();
+      sweep.type = "sawtooth";
+      sweep.frequency.setValueAtTime(140, now + 0.14);
+      sweep.frequency.exponentialRampToValueAtTime(960, now + 0.78);
+      swg.gain.setValueAtTime(0.24, now + 0.14); swg.gain.exponentialRampToValueAtTime(0.001, now + 0.84);
+      sweep.connect(swg); swg.connect(sfxBus); sweep.start(now + 0.14); sweep.stop(now + 0.86);
+    } else if (type === "ultCast") {
+      // 第二段專屬招式演出音效
+      if (charId === "shiba") {
+        // 流星連環墜落音 + 重爆
+        [0, 0.09, 0.18, 0.27, 0.36].forEach((dt, idx) => {
+          triggerNoise(now + dt, 0.14, "bandpass", 2200 - idx * 150, 0.28, sfxBus, 450);
+          const punch = audioCtx.createOscillator();
+          const pg = audioCtx.createGain();
+          punch.type = "sine"; punch.frequency.setValueAtTime(220, now + dt + 0.06); punch.frequency.exponentialRampToValueAtTime(34, now + dt + 0.22);
+          pg.gain.setValueAtTime(0.45, now + dt + 0.06); pg.gain.exponentialRampToValueAtTime(0.001, now + dt + 0.24);
+          punch.connect(pg); pg.connect(sfxBus); punch.start(now + dt + 0.06); punch.stop(now + dt + 0.25);
+        });
+      } else if (charId === "cat") {
+        // 龍捲風疾風呼嘯 + 金屬圓規高頻共鳴
+        triggerNoise(now, 0.72, "bandpass", 600, 0.42, sfxBus, 2400);
+        const wind = audioCtx.createOscillator();
+        const wg = audioCtx.createGain();
+        wind.type = "triangle"; wind.frequency.setValueAtTime(340, now); wind.frequency.exponentialRampToValueAtTime(1180, now + 0.55);
+        wg.gain.setValueAtTime(0.24, now); wg.gain.exponentialRampToValueAtTime(0.001, now + 0.68);
+        wind.connect(wg); wg.connect(sfxBus); wind.start(now); wind.stop(now + 0.7);
+      } else if (charId === "capy") {
+        // 音爆破障 + 溫泉水波衝擊
+        triggerNoise(now, 0.26, "highpass", 1800, 0.32, sfxBus, 400);
+        const boom = audioCtx.createOscillator();
+        const bg = audioCtx.createGain();
+        boom.type = "sine"; boom.frequency.setValueAtTime(280, now + 0.18); boom.frequency.exponentialRampToValueAtTime(28, now + 0.62);
+        bg.gain.setValueAtTime(0.75, now + 0.18); bg.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+        boom.connect(bg); bg.connect(sfxBus); boom.start(now + 0.18); boom.stop(now + 0.66);
+        triggerNoise(now + 0.2, 0.38, "lowpass", 1400, 0.45, sfxBus, 250);
+      } else if (charId === "panda") {
+        // 基準熊貓：三道翠竹風刃切裂聲 + 沉穩竹鼓共鳴
+        [0, 0.11, 0.22].forEach((dt, idx) => {
+          triggerNoise(now + dt, 0.14, "bandpass", 1800 + idx * 280, 0.28, sfxBus, 600);
+          const slash = audioCtx.createOscillator();
+          const sg = audioCtx.createGain();
+          slash.type = "sawtooth";
+          slash.frequency.setValueAtTime(760 + idx * 90, now + dt);
+          slash.frequency.exponentialRampToValueAtTime(220, now + dt + 0.15);
+          sg.gain.setValueAtTime(0.16, now + dt);
+          sg.gain.exponentialRampToValueAtTime(0.001, now + dt + 0.17);
+          slash.connect(sg); sg.connect(sfxBus);
+          slash.start(now + dt); slash.stop(now + dt + 0.18);
+        });
+        const drum = audioCtx.createOscillator();
+        const dg = audioCtx.createGain();
+        drum.type = "sine";
+        drum.frequency.setValueAtTime(210, now + 0.24);
+        drum.frequency.exponentialRampToValueAtTime(62, now + 0.56);
+        dg.gain.setValueAtTime(0.58, now + 0.24);
+        dg.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+        drum.connect(dg); dg.connect(sfxBus);
+        drum.start(now + 0.24); drum.stop(now + 0.6);
+      } else if (charId === "fox") {
+        // 比例尺狐狸：科幻光束聚能掃射 + 閃耀高頻
+        const beam = audioCtx.createOscillator();
+        const bg = audioCtx.createGain();
+        beam.type = "triangle";
+        beam.frequency.setValueAtTime(420, now);
+        beam.frequency.exponentialRampToValueAtTime(1720, now + 0.22);
+        beam.frequency.exponentialRampToValueAtTime(580, now + 0.5);
+        bg.gain.setValueAtTime(0.28, now);
+        bg.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+        beam.connect(bg); bg.connect(sfxBus);
+        beam.start(now); beam.stop(now + 0.54);
+        triggerNoise(now + 0.06, 0.34, "bandpass", 2600, 0.24, sfxBus, 900);
+      } else {
+        // 史萊姆正方體鎖定嗡鳴 -> 幾何碎裂大爆
+        const lock = audioCtx.createOscillator();
+        const lg = audioCtx.createGain();
+        lock.type = "square"; lock.frequency.setValueAtTime(220, now); lock.frequency.exponentialRampToValueAtTime(880, now + 0.32);
+        lg.gain.setValueAtTime(0.2, now); lg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        lock.connect(lg); lg.connect(sfxBus); lock.start(now); lock.stop(now + 0.35);
+        // 碎裂爆破
+        const boom = audioCtx.createOscillator();
+        const bg = audioCtx.createGain();
+        boom.type = "sine"; boom.frequency.setValueAtTime(180, now + 0.34); boom.frequency.exponentialRampToValueAtTime(24, now + 0.8);
+        bg.gain.setValueAtTime(0.76, now + 0.34); bg.gain.exponentialRampToValueAtTime(0.001, now + 0.82);
+        boom.connect(bg); bg.connect(sfxBus); boom.start(now + 0.34); boom.stop(now + 0.84);
+        triggerNoise(now + 0.34, 0.36, "bandpass", 2400, 0.46, sfxBus, 300);
+      }
+    } else if (type === "shieldOn") {
+      [440, 660, 880, 1320].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(f, now + i * 0.035);
+        g.gain.setValueAtTime(0.16, now + i * 0.035); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.035 + 0.24);
+        osc.connect(g); g.connect(sfxBus); osc.start(now + i * 0.035); osc.stop(now + i * 0.035 + 0.26);
+      });
+    } else if (type === "block") {
+      [1046, 1568, 2217].forEach(f => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "triangle"; osc.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+        osc.connect(g); g.connect(sfxBus); osc.start(now); osc.stop(now + 0.34);
+      });
+      triggerNoise(now, 0.08, "highpass", 3200, 0.24, sfxBus);
+    } else if (type === "stun") {
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = "sawtooth";
+      osc.frequency.setValueAtTime(280, now);
+      osc.frequency.linearRampToValueAtTime(170, now + 0.12);
+      osc.frequency.linearRampToValueAtTime(210, now + 0.18);
+      osc.frequency.linearRampToValueAtTime(95, now + 0.32);
+      g.gain.setValueAtTime(0.2, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+      osc.connect(g); g.connect(sfxBus); osc.start(now); osc.stop(now + 0.35);
+    } else if (type === "start") {
+      [392, 523.25, 659.25, 783.99].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sawtooth"; osc.frequency.setValueAtTime(f, now + i * 0.06);
+        g.gain.setValueAtTime(0.16, now + i * 0.06); g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.28);
+        osc.connect(g); g.connect(sfxBus); osc.start(now + i * 0.06); osc.stop(now + i * 0.06 + 0.3);
+      });
+    } else if (type === "ko") {
+      const boom = audioCtx.createOscillator();
+      const bg = audioCtx.createGain();
+      boom.type = "sine"; boom.frequency.setValueAtTime(140, now); boom.frequency.exponentialRampToValueAtTime(26, now + 0.6);
+      bg.gain.setValueAtTime(0.72, now); bg.gain.exponentialRampToValueAtTime(0.001, now + 0.62);
+      boom.connect(bg); bg.connect(sfxBus); boom.start(now); boom.stop(now + 0.65);
+      triggerNoise(now, 0.35, "lowpass", 900, 0.38, sfxBus, 200);
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "triangle"; osc.frequency.setValueAtTime(f, now + 0.25 + i * 0.09);
+        g.gain.setValueAtTime(0.24, now + 0.25 + i * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.25 + i * 0.09 + 0.45);
+        osc.connect(g); g.connect(sfxBus); osc.start(now + 0.25 + i * 0.09); osc.stop(now + 0.25 + i * 0.09 + 0.48);
+      });
+    } else if (type === "heal") {
+      // 基準熊貓：五聲音階豎琴治癒滑音（C5 -> D5 -> E5 -> G5 -> A5 -> C6）
+      [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5].forEach((freq, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + i * 0.06);
+        g.gain.setValueAtTime(0.001, now + i * 0.06);
+        g.gain.linearRampToValueAtTime(0.22, now + i * 0.06 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.42);
+        osc.connect(g); g.connect(sfxBus);
+        osc.start(now + i * 0.06); osc.stop(now + i * 0.06 + 0.45);
+      });
+    } else if (type === "shrink") {
+      // 比例尺狐狸：科幻調頻縮小射線（LFO 顫音 + 音高急降）
+      const osc = audioCtx.createOscillator();
+      const lfo = audioCtx.createOscillator();
+      const lfoGain = audioCtx.createGain();
+      const g = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(1480, now);
+      osc.frequency.exponentialRampToValueAtTime(210, now + 0.52);
+      lfo.type = "sine";
+      lfo.frequency.setValueAtTime(24, now);
+      lfoGain.gain.setValueAtTime(115, now);
+      lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+      g.gain.setValueAtTime(0.28, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
+      osc.connect(g); g.connect(sfxBus);
+      lfo.start(now); osc.start(now);
+      lfo.stop(now + 0.58); osc.stop(now + 0.58);
+    } else if (type === "exMax") {
+      // 氣條集滿閃耀和弦
+      [659.25, 987.77, 1318.5].forEach((f, i) => {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(f, now + i * 0.035);
+        g.gain.setValueAtTime(0.18, now + i * 0.035);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.035 + 0.3);
+        osc.connect(g); g.connect(sfxBus);
+        osc.start(now + i * 0.035); osc.stop(now + i * 0.035 + 0.32);
+      });
+    }
+  } catch (e) {}
+}
+
+/* ---------- 動態熱血街機搖滾 BGM 編曲機 ---------- */
+const BGM = {
+  timerId: null, step: 0, nextTime: 0,
+  m2f: m => 440 * Math.pow(2, (m - 69) / 12),
+  bassRoots: [45, 45, 41, 41, 48, 48, 43, 43],
+  leadNotes: [
+    69, 0, 72, 0, 76, 0, 72, 74,   76, 0, 79, 0, 76, 0, 72, 0,
+    65, 0, 69, 0, 72, 0, 69, 71,   72, 0, 76, 0, 74, 0, 0,  0,
+    69, 0, 72, 0, 76, 0, 79, 0,    81, 0, 79, 76, 74, 0, 72, 0,
+    74, 0, 72, 71, 69, 0, 71, 0,   76, 0, 74, 71, 76, 0, 79, 0
+  ],
+  arpOffsets: [0, 7, 12, 7]
+};
+
+function isPinchMode() {
+  const p1Pct = state.p1.maxHp ? state.p1.hp / state.p1.maxHp : 1;
+  const p2Pct = state.p2.maxHp ? state.p2.hp / state.p2.maxHp : 1;
+  return state.running && (state.timeLeft <= 20 || p1Pct <= 0.3 || p2Pct <= 0.3);
+}
+
+function scheduleBgmStep(step, t) {
+  const bpm = isPinchMode() ? 164 : 144;
+  const stepDur = 60 / bpm / 4;
+
+  if (step % 4 === 0 || step % 16 === 10 || (isPinchMode() && step % 16 === 14)) {
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = "sine"; osc.frequency.setValueAtTime(145, t); osc.frequency.exponentialRampToValueAtTime(38, t + 0.09);
+    g.gain.setValueAtTime(0.65, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    osc.connect(g); g.connect(bgmBus); osc.start(t); osc.stop(t + 0.12);
+  }
+  if (step % 8 === 4) {
+    triggerNoise(t, 0.11, "highpass", 1300, 0.34, bgmBus);
+    const body = audioCtx.createOscillator();
+    const bg = audioCtx.createGain();
+    body.type = "triangle"; body.frequency.setValueAtTime(195, t); body.frequency.exponentialRampToValueAtTime(95, t + 0.07);
+    bg.gain.setValueAtTime(0.28, t); bg.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+    body.connect(bg); bg.connect(bgmBus); body.start(t); body.stop(t + 0.09);
+  }
+  if (step % 2 === 0 || isPinchMode()) {
+    triggerNoise(t, 0.03, "highpass", 6500, step % 4 === 2 ? 0.13 : 0.06, bgmBus);
+  }
+
+  const root = BGM.bassRoots[Math.floor(step / 8) % BGM.bassRoots.length];
+  const bassMidi = (step % 2 === 0) ? root : root + 12;
+  const bOsc = audioCtx.createOscillator();
+  const bFilt = audioCtx.createBiquadFilter();
+  const bGain = audioCtx.createGain();
+  bOsc.type = "sawtooth"; bOsc.frequency.setValueAtTime(BGM.m2f(bassMidi), t);
+  bFilt.type = "lowpass"; bFilt.frequency.setValueAtTime(950, t); bFilt.frequency.exponentialRampToValueAtTime(280, t + stepDur * 0.9);
+  bGain.gain.setValueAtTime(0.26, t); bGain.gain.exponentialRampToValueAtTime(0.001, t + stepDur * 0.92);
+  bOsc.connect(bFilt); bFilt.connect(bGain); bGain.connect(bgmBus); bOsc.start(t); bOsc.stop(t + stepDur);
+
+  const arpMidi = root + 12 + BGM.arpOffsets[step % 4];
+  const aOsc = audioCtx.createOscillator();
+  const aGain = audioCtx.createGain();
+  aOsc.type = "square"; aOsc.frequency.setValueAtTime(BGM.m2f(arpMidi), t);
+  aGain.gain.setValueAtTime(0.07, t); aGain.gain.exponentialRampToValueAtTime(0.001, t + stepDur * 0.8);
+  aOsc.connect(aGain); aGain.connect(bgmBus); aOsc.start(t); aOsc.stop(t + stepDur * 0.85);
+
+  const leadMidi = BGM.leadNotes[step % BGM.leadNotes.length];
+  if (leadMidi > 0) {
+    const lOsc = audioCtx.createOscillator();
+    const lFilt = audioCtx.createBiquadFilter();
+    const lGain = audioCtx.createGain();
+    lOsc.type = "sawtooth"; lOsc.frequency.setValueAtTime(BGM.m2f(leadMidi), t);
+    lFilt.type = "lowpass"; lFilt.frequency.setValueAtTime(2800, t);
+    lGain.gain.setValueAtTime(0.18, t); lGain.gain.exponentialRampToValueAtTime(0.001, t + stepDur * 1.85);
+    lOsc.connect(lFilt); lFilt.connect(lGain); lGain.connect(bgmBus); lOsc.start(t); lOsc.stop(t + stepDur * 1.9);
+  }
+}
+
+function startBGM() {
+  if (!bgmEnabled) return;
+  stopBGM();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  BGM.step = 0;
+  BGM.nextTime = audioCtx.currentTime + 0.05;
+  BGM.timerId = setInterval(() => {
+    if (!bgmEnabled || !state.running || state.paused) return;
+    while (BGM.nextTime < audioCtx.currentTime + 0.14) {
+      scheduleBgmStep(BGM.step, BGM.nextTime);
+      const bpm = isPinchMode() ? 164 : 144;
+      BGM.nextTime += 60 / bpm / 4;
+      BGM.step = (BGM.step + 1) % 64;
+    }
+  }, 35);
+}
+
+function stopBGM() {
+  if (BGM.timerId) { clearInterval(BGM.timerId); BGM.timerId = null; }
+}
+
+/* =====================================================================
+ * 3. Canvas 60fps 物理打擊粒子 + 四角色專屬大絕招動畫引擎
+ * ===================================================================== */
+const fxCanvas = document.getElementById("fxCanvas");
+const fxCtx = fxCanvas.getContext("2d");
+let fxParticles = [];
+let fxWaves = [];
+let fxSlashes = [];
+let fxSpecials = []; // 角色專屬大招動畫物件
+
+function resizeFxCanvas() {
+  const arena = document.getElementById("arena");
+  if (!arena) return;
+  fxCanvas.width = arena.clientWidth;
+  fxCanvas.height = arena.clientHeight;
+}
+window.addEventListener("resize", resizeFxCanvas);
+
+function getFighterCenter(side) {
+  resizeFxCanvas();
+  const arenaRect = document.getElementById("arena").getBoundingClientRect();
+  const wrapRect = document.getElementById(side + "Wrap").getBoundingClientRect();
+  return {
+    x: (wrapRect.left - arenaRect.left) + wrapRect.width / 2,
+    y: (wrapRect.top - arenaRect.top) + wrapRect.height / 2
+  };
+}
+
+function spawnCanvasImpact(targetSide, color, intensity = "light") {
+  const { x: cx, y: cy } = getFighterCenter(targetSide);
+  const count = intensity === "ult" ? 44 : intensity === "crit" ? 30 : intensity === "heavy" ? 18 : 12;
+  const speedBase = intensity === "ult" ? 13 : intensity === "crit" ? 10 : 7;
+
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = (0.4 + Math.random() * 0.9) * speedBase;
+    fxParticles.push({
+      x: cx, y: cy, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 1.5,
+      size: intensity === "ult" ? 4 + Math.random() * 6 : 3 + Math.random() * 4,
+      color: i % 3 === 0 ? "#ffffff" : (i % 2 === 0 ? "#ffbe0b" : color),
+      shape: "circle", rot: 0, vrot: 0,
+      life: 1, decay: 0.025 + Math.random() * 0.025
+    });
+  }
+
+  fxWaves.push({ x: cx, y: cy, r: 16, maxR: intensity === "ult" ? 170 : intensity === "crit" ? 135 : 90, color: "#fff", life: 1, shape: "circle" });
+  if (intensity === "crit" || intensity === "ult") {
+    fxWaves.push({ x: cx, y: cy, r: 6, maxR: intensity === "ult" ? 225 : 165, color, life: 1, shape: "circle" });
+  }
+
+  const slashCount = intensity === "ult" ? 4 : intensity === "crit" ? 2 : 1;
+  for (let s = 0; s < slashCount; s++) {
+    fxSlashes.push({
+      x: cx + (Math.random() - 0.5) * 40, y: cy + (Math.random() - 0.5) * 40,
+      angle: (Math.random() - 0.5) * 1.4,
+      len: intensity === "ult" ? 210 : intensity === "crit" ? 160 : 105,
+      color: s % 2 === 0 ? "#ffffff" : color, life: 1
+    });
+  }
+}
+
+/* ---------- 角色專屬大招動畫生成器 ---------- */
+function spawnUltAnimation(charId, attacker, defender) {
+  const from = getFighterCenter(attacker);
+  const to = getFighterCenter(defender);
+  const dir = attacker === "p1" ? 1 : -1;
+
+  if (charId === "shiba") {
+    // 1. 柴犬超級流星拳：6 顆烈焰流星巨拳分批從天斜墜猛轟對手
+    for (let i = 0; i < 6; i++) {
+      const spreadX = (Math.random() - 0.5) * 95;
+      const spreadY = (Math.random() - 0.5) * 55;
+      const startX = to.x - dir * (240 + Math.random() * 140);
+      const startY = -40 - Math.random() * 40;
+      fxSpecials.push({
+        type: "shibaMeteor",
+        delay: i * 4,
+        t: 0, dur: 16,
+        sx: startX, sy: startY,
+        tx: to.x + spreadX, ty: to.y + spreadY,
+        size: i === 5 ? 36 : 22 + Math.random() * 8,
+        hitDone: false
+      });
+    }
+  } else if (charId === "cat") {
+    // 2. 黃金圓規龍捲風：青金旋轉龍捲風 + 圓規刻度環 + 漂浮 π / 3.14 符文
+    fxSpecials.push({
+      type: "catTornado",
+      t: 0, dur: 48,
+      sx: from.x, tx: to.x, y: to.y + 42,
+      symbols: Array.from({ length: 12 }, (_, i) => ({
+        text: i % 3 === 0 ? "π" : (i % 3 === 1 ? "3.14" : "2πr"),
+        ang: (i / 12) * Math.PI * 2,
+        h: Math.random() * 140,
+        rad: 36 + Math.random() * 54
+      }))
+    });
+  } else if (charId === "capy") {
+    // 3. 音速溫泉衝撞：超音速馬赫氣環 + 蒸氣溫泉浪花 + 飛散黃金橘子
+    fxSpecials.push({
+      type: "capySonic",
+      t: 0, dur: 42,
+      sx: from.x, sy: from.y, tx: to.x, ty: to.y, dir
+    });
+  } else if (charId === "slime") {
+    // 4. 正方體大爆炸：3D 線框正方體鎖定壓縮 -> 幾何多邊形大碎裂
+    fxSpecials.push({
+      type: "slimeCube",
+      t: 0, dur: 46, explodeAt: 22,
+      cx: to.x, cy: to.y, exploded: false
+    });
+  } else if (charId === "panda") {
+    // 5. 回春竹林：翠綠竹葉旋風掃擊敵方 + 自身翡翠治癒光柱與浮動十字
+    fxSpecials.push({
+      type: "pandaBamboo",
+      t: 0, dur: 52,
+      sx: from.x, sy: from.y,
+      tx: to.x, ty: to.y,
+      burstDone: false,
+      leaves: Array.from({ length: 26 }, (_, i) => ({
+        offset: (Math.random() - 0.5) * 96,
+        rot: Math.random() * Math.PI * 2,
+        delay: (i % 7) * 2
+      }))
+    });
+  } else if (charId === "fox") {
+    // 6. 縮小燈光束：粉金錐形射線 + 推進縮放環 + 環繞比例尺符文
+    fxSpecials.push({
+      type: "foxShrink",
+      t: 0, dur: 50,
+      sx: from.x, sy: from.y,
+      tx: to.x, ty: to.y,
+      burstDone: false,
+      runes: ["1:2", "1:5", "1:10", "×0.6", "縮放!"]
+    });
+  }
+}
+
+/* 3D 立方體頂點與邊線（供幾何史萊姆使用） */
+const CUBE_VERTS = [
+  [-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],
+  [-1,-1, 1],[1,-1, 1],[1,1, 1],[-1,1, 1]
+];
+const CUBE_EDGES = [
+  [0,1],[1,2],[2,3],[3,0],
+  [4,5],[5,6],[6,7],[7,4],
+  [0,4],[1,5],[2,6],[3,7]
+];
+
+function drawSpecialFx(sp) {
+  if (sp.delay && sp.delay > 0) { sp.delay--; return true; }
+  sp.t++;
+
+  if (sp.type === "shibaMeteor") {
+    const prog = Math.min(1, sp.t / sp.dur);
+    const ease = prog * prog;
+    const x = sp.sx + (sp.tx - sp.sx) * ease;
+    const y = sp.sy + (sp.ty - sp.sy) * ease;
+    const ang = Math.atan2(sp.ty - sp.sy, sp.tx - sp.sx);
+
+    fxCtx.save();
+    fxCtx.translate(x, y);
+    fxCtx.rotate(ang);
+
+    // 烈焰彗星尾流
+    const grad = fxCtx.createLinearGradient(-150, 0, sp.size, 0);
+    grad.addColorStop(0, "rgba(255,0,110,0)");
+    grad.addColorStop(0.55, "rgba(251,133,0,0.85)");
+    grad.addColorStop(1, "#fffbe6");
+    fxCtx.fillStyle = grad;
+    fxCtx.beginPath();
+    fxCtx.moveTo(-150, 0);
+    fxCtx.lineTo(0, -sp.size * 0.9);
+    fxCtx.lineTo(sp.size * 1.1, 0);
+    fxCtx.lineTo(0, sp.size * 0.9);
+    fxCtx.closePath();
+    fxCtx.fill();
+
+    // 燃燒流星拳頭核心
+    fxCtx.shadowBlur = 24; fxCtx.shadowColor = "#ffbe0b";
+    fxCtx.fillStyle = "#ffbe0b";
+    fxCtx.beginPath();
+    fxCtx.arc(4, 0, sp.size * 0.65, 0, Math.PI * 2);
+    fxCtx.fill();
+    fxCtx.fillStyle = "#ffffff";
+    fxCtx.beginPath();
+    fxCtx.arc(9, 0, sp.size * 0.36, 0, Math.PI * 2);
+    fxCtx.fill();
+    fxCtx.restore();
+
+    // 拖尾火星
+    if (sp.t % 2 === 0) {
+      fxParticles.push({
+        x, y, vx: -Math.cos(ang) * 3 + (Math.random() - 0.5) * 4,
+        vy: -Math.sin(ang) * 3 + (Math.random() - 0.5) * 4,
+        size: 4 + Math.random() * 4, color: Math.random() < 0.5 ? "#ffbe0b" : "#ff4d00",
+        shape: "circle", rot: 0, vrot: 0, life: 0.9, decay: 0.06
+      });
+    }
+
+    if (prog >= 1 && !sp.hitDone) {
+      sp.hitDone = true;
+      // 著彈星芒爆破
+      fxWaves.push({ x: sp.tx, y: sp.ty, r: 10, maxR: sp.size * 4.5, color: "#ffbe0b", life: 1, shape: "circle" });
+      fxSlashes.push({ x: sp.tx, y: sp.ty, angle: ang, len: 135, color: "#fff", life: 1 });
+      for (let k = 0; k < 12; k++) {
+        const a = (k / 12) * Math.PI * 2 + Math.random() * 0.3;
+        const spd = 5 + Math.random() * 8;
+        fxParticles.push({
+          x: sp.tx, y: sp.ty, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 2,
+          size: 4 + Math.random() * 4, color: k % 2 === 0 ? "#fff" : "#fb8500",
+          shape: "diamond", rot: a, vrot: 0.2, life: 1, decay: 0.04
+        });
+      }
+      return false;
+    }
+    return prog < 1;
+  }
+
+  if (sp.type === "catTornado") {
+    const prog = sp.t / sp.dur;
+    const moveP = Math.min(1, prog * 2.5);
+    const cx = sp.sx + (sp.tx - sp.sx) * (1 - Math.pow(1 - moveP, 3));
+    const alpha = prog > 0.8 ? (1 - prog) / 0.2 : 1;
+
+    fxCtx.save();
+    fxCtx.globalAlpha = Math.max(0, alpha);
+
+    // 底部黃金圓規雙環與角度刻度
+    fxCtx.save();
+    fxCtx.translate(cx, sp.y + 8);
+    fxCtx.scale(1, 0.32);
+    fxCtx.rotate(sp.t * 0.16);
+    fxCtx.strokeStyle = "#ffbe0b";
+    fxCtx.lineWidth = 4;
+    fxCtx.shadowBlur = 18; fxCtx.shadowColor = "#00f5d4";
+    fxCtx.beginPath(); fxCtx.arc(0, 0, 96, 0, Math.PI * 2); fxCtx.stroke();
+    fxCtx.strokeStyle = "#00f5d4"; fxCtx.lineWidth = 2.5;
+    fxCtx.beginPath(); fxCtx.arc(0, 0, 70, 0, Math.PI * 2); fxCtx.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      fxCtx.beginPath();
+      fxCtx.moveTo(Math.cos(a) * 70, Math.sin(a) * 70);
+      fxCtx.lineTo(Math.cos(a) * 96, Math.sin(a) * 96);
+      fxCtx.stroke();
+    }
+    fxCtx.restore();
+
+    // 14 層螺旋青金龍捲風氣環
+    for (let layer = 0; layer < 14; layer++) {
+      const ratio = layer / 13;
+      const ly = sp.y - ratio * 175;
+      const rx = 28 + ratio * 74 + Math.sin(sp.t * 0.35 + layer) * 8;
+      const ry = 10 + ratio * 14;
+      const wobble = Math.sin(sp.t * 0.28 + layer * 0.6) * 14;
+      fxCtx.strokeStyle = layer % 3 === 0 ? "#ffbe0b" : (layer % 2 === 0 ? "#00f5d4" : "#caf0f8");
+      fxCtx.lineWidth = 4.5 - ratio * 1.5;
+      fxCtx.shadowBlur = 14; fxCtx.shadowColor = "#00e5ff";
+      fxCtx.beginPath();
+      fxCtx.ellipse(cx + wobble, ly, rx, ry, 0, 0, Math.PI * 2);
+      fxCtx.stroke();
+    }
+
+    // 旋轉漂浮的 π 與 3.14 數學符文
+    fxCtx.font = "900 italic 20px 'Noto Sans TC', sans-serif";
+    fxCtx.textAlign = "center";
+    sp.symbols.forEach(sym => {
+      sym.ang += 0.22;
+      sym.h = (sym.h + 4.5) % 165;
+      const sx = cx + Math.cos(sym.ang) * (sym.rad + sym.h * 0.2);
+      const sy = sp.y - sym.h;
+      fxCtx.fillStyle = Math.sin(sym.ang) > 0 ? "#ffbe0b" : "#90e0ef";
+      fxCtx.fillText(sym.text, sx, sy);
+    });
+    fxCtx.restore();
+
+    return sp.t < sp.dur;
+  }
+
+  if (sp.type === "capySonic") {
+    const prog = sp.t / sp.dur;
+    const rushP = Math.min(1, prog * 2.1);
+    const curX = sp.sx + (sp.tx - sp.sx) * rushP;
+    const alpha = prog > 0.72 ? (1 - prog) / 0.28 : 1;
+
+    fxCtx.save();
+    fxCtx.globalAlpha = Math.max(0, alpha);
+
+    // 超音速橘金衝擊束
+    const beamGrad = fxCtx.createLinearGradient(sp.sx, sp.sy, curX, sp.ty);
+    beamGrad.addColorStop(0, "rgba(0,229,255,0)");
+    beamGrad.addColorStop(0.5, "rgba(0,229,255,0.55)");
+    beamGrad.addColorStop(1, "rgba(255,190,11,0.95)");
+    fxCtx.fillStyle = beamGrad;
+    fxCtx.fillRect(Math.min(sp.sx, curX), sp.sy - 32, Math.abs(curX - sp.sx), 64);
+
+    // 3 道馬赫音爆圓錐氣環
+    [0.25, 0.55, 0.85].forEach((pos, idx) => {
+      if (rushP >= pos) {
+        const ringAge = Math.min(1, (rushP - pos) * 2.2);
+        const rx = sp.sx + (sp.tx - sp.sx) * pos;
+        fxCtx.strokeStyle = idx === 2 ? "#ffbe0b" : "#ffffff";
+        fxCtx.lineWidth = (1 - ringAge * 0.6) * 7;
+        fxCtx.shadowBlur = 16; fxCtx.shadowColor = "#ff9f1c";
+        fxCtx.beginPath();
+        fxCtx.ellipse(rx, sp.sy, 14 + ringAge * 26, 36 + ringAge * 72, 0, 0, Math.PI * 2);
+        fxCtx.stroke();
+      }
+    });
+    fxCtx.restore();
+
+    // 沿途噴發溫泉蒸氣、水花與飛散橘子
+    if (sp.t <= 26) {
+      for (let k = 0; k < 3; k++) {
+        const isYuzu = k === 0 && sp.t % 3 === 0;
+        fxParticles.push({
+          x: curX, y: sp.sy + (Math.random() - 0.5) * 44,
+          vx: -sp.dir * (3 + Math.random() * 5) + (Math.random() - 0.5) * 4,
+          vy: -3 - Math.random() * 5,
+          size: isYuzu ? 9 : (5 + Math.random() * 6),
+          color: isYuzu ? "#ff9f1c" : (k === 1 ? "#90e0ef" : "rgba(255,255,255,0.85)"),
+          shape: isYuzu ? "yuzu" : "circle",
+          rot: 0, vrot: 0.15, life: 1, decay: 0.032
+        });
+      }
+    }
+    return sp.t < sp.dur;
+  }
+
+  if (sp.type === "slimeCube") {
+    const cx = sp.cx, cy = sp.cy;
+    if (sp.t < sp.explodeAt) {
+      // 階段 A：3D 紫色線框正方體旋轉並壓縮鎖定
+      const p = sp.t / sp.explodeAt;
+      const scale = 96 - p * 44; // 從大縮小壓緊
+      const ax = sp.t * 0.11, ay = sp.t * 0.15;
+      const cosX = Math.cos(ax), sinX = Math.sin(ax);
+      const cosY = Math.cos(ay), sinY = Math.sin(ay);
+
+      const proj = CUBE_VERTS.map(([vx, vy, vz]) => {
+        const x1 = vx * cosY - vz * sinY;
+        const z1 = vx * sinY + vz * cosY;
+        const y2 = vy * cosX - z1 * sinX;
+        const z2 = vy * sinX + z1 * cosX;
+        const persp = 3.2 / (3.2 - z2 * 0.45);
+        return [cx + x1 * scale * persp, cy + y2 * scale * persp];
+      });
+
+      fxCtx.save();
+      // 內部充能閃光
+      fxCtx.fillStyle = `rgba(155, 93, 229, ${0.18 + p * 0.45})`;
+      fxCtx.beginPath();
+      fxCtx.arc(cx, cy, scale * 0.85, 0, Math.PI * 2);
+      fxCtx.fill();
+
+      fxCtx.strokeStyle = p > 0.72 ? "#ffffff" : "#e0aaff";
+      fxCtx.lineWidth = 3.5 + p * 3;
+      fxCtx.shadowBlur = 22; fxCtx.shadowColor = "#9b5de5";
+      CUBE_EDGES.forEach(([a, b]) => {
+        fxCtx.beginPath();
+        fxCtx.moveTo(proj[a][0], proj[a][1]);
+        fxCtx.lineTo(proj[b][0], proj[b][1]);
+        fxCtx.stroke();
+      });
+      fxCtx.restore();
+      return true;
+    } else if (!sp.exploded) {
+      // 階段 B：正方體大爆炸 -> 方塊衝擊波 + 幾何多邊形碎片大噴發
+      sp.exploded = true;
+      fxWaves.push({ x: cx, y: cy, r: 22, maxR: 205, color: "#e0aaff", life: 1, shape: "square" });
+      fxWaves.push({ x: cx, y: cy, r: 10, maxR: 165, color: "#00f5d4", life: 1, shape: "diamond" });
+      const shapes = ["square", "triangle", "diamond"];
+      const colors = ["#e0aaff", "#9b5de5", "#ff006e", "#00f5d4", "#ffffff"];
+      for (let i = 0; i < 38; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 4 + Math.random() * 12;
+        fxParticles.push({
+          x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 2,
+          size: 7 + Math.random() * 10,
+          color: colors[i % colors.length],
+          shape: shapes[i % shapes.length],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.35,
+          life: 1, decay: 0.022 + Math.random() * 0.02
+        });
+      }
+      return false;
+    }
+    return false;
+  }
+
+  if (sp.type === "pandaBamboo") {
+    const prog = sp.t / sp.dur;
+    const healAlpha = Math.sin(Math.min(1, prog * 1.15) * Math.PI);
+
+    fxCtx.save();
+    // (A) 熊貓周身翡翠治癒光柱
+    const grad = fxCtx.createLinearGradient(sp.sx, sp.sy + 68, sp.sx, sp.sy - 140);
+    grad.addColorStop(0, `rgba(6, 214, 160, ${0.6 * healAlpha})`);
+    grad.addColorStop(0.6, `rgba(82, 183, 136, ${0.28 * healAlpha})`);
+    grad.addColorStop(1, "rgba(82, 183, 136, 0)");
+    fxCtx.fillStyle = grad;
+    fxCtx.fillRect(sp.sx - 56, sp.sy - 140, 112, 208);
+
+    // 底部治癒法陣光環
+    fxCtx.strokeStyle = `rgba(114, 239, 221, ${0.85 * healAlpha})`;
+    fxCtx.lineWidth = 3.5;
+    fxCtx.shadowBlur = 16; fxCtx.shadowColor = "#06d6a0";
+    fxCtx.beginPath();
+    fxCtx.ellipse(sp.sx, sp.sy + 50, 62 + Math.sin(sp.t * 0.2) * 8, 18, 0, 0, Math.PI * 2);
+    fxCtx.stroke();
+
+    // 浮動綠色治癒十字
+    fxCtx.fillStyle = `rgba(216, 243, 220, ${healAlpha})`;
+    fxCtx.font = "900 22px 'Noto Sans TC', sans-serif";
+    fxCtx.textAlign = "center";
+    for (let i = 0; i < 6; i++) {
+      const px = sp.sx + Math.sin(sp.t * 0.14 + i * 1.1) * 46;
+      const py = sp.sy + 42 - ((sp.t * 3.4 + i * 26) % 155);
+      fxCtx.fillText("+", px, py);
+    }
+
+    // (B) 飛向對手的翠綠竹葉旋風
+    sp.leaves.forEach(lf => {
+      const lt = Math.max(0, Math.min(1, (sp.t - lf.delay) / 24));
+      if (lt <= 0 || lt >= 1) return;
+      const lx = sp.sx + (sp.tx - sp.sx) * lt;
+      const ly = sp.sy + (sp.ty - sp.sy) * lt + Math.sin(lt * Math.PI * 3 + lf.rot) * lf.offset;
+      fxCtx.save();
+      fxCtx.translate(lx, ly);
+      fxCtx.rotate(lf.rot + sp.t * 0.28);
+      fxCtx.fillStyle = lt > 0.72 ? "#d8f3dc" : "#2dc653";
+      fxCtx.shadowBlur = 10; fxCtx.shadowColor = "#06d6a0";
+      fxCtx.beginPath();
+      fxCtx.ellipse(0, 0, 16, 5.5, 0, 0, Math.PI * 2);
+      fxCtx.fill();
+      fxCtx.restore();
+    });
+    fxCtx.restore();
+
+    // 命中瞬間竹葉炸裂
+    if (sp.t >= 18 && !sp.burstDone) {
+      sp.burstDone = true;
+      fxWaves.push({ x: sp.tx, y: sp.ty, r: 14, maxR: 160, color: "#52b788", life: 1, shape: "circle" });
+      for (let k = 0; k < 22; k++) {
+        const a = Math.random() * Math.PI * 2;
+        const spd = 4 + Math.random() * 9;
+        fxParticles.push({
+          x: sp.tx, y: sp.ty, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 2,
+          size: 8 + Math.random() * 5,
+          color: k % 3 === 0 ? "#d8f3dc" : (k % 2 === 0 ? "#2dc653" : "#06d6a0"),
+          shape: "leaf", rot: a, vrot: (Math.random() - 0.5) * 0.35,
+          life: 1, decay: 0.025 + Math.random() * 0.015
+        });
+      }
+    }
+    return sp.t < sp.dur;
+  }
+
+  if (sp.type === "foxShrink") {
+    const prog = sp.t / sp.dur;
+    const beamAlpha = prog < 0.75 ? 1 : (1 - prog) / 0.25;
+    const dir = sp.tx >= sp.sx ? 1 : -1;
+
+    fxCtx.save();
+    // (A) 粉金錐形縮小燈光束
+    const beamGrad = fxCtx.createLinearGradient(sp.sx, sp.sy, sp.tx, sp.ty);
+    beamGrad.addColorStop(0, `rgba(255, 190, 11, ${0.88 * beamAlpha})`);
+    beamGrad.addColorStop(0.5, `rgba(255, 0, 110, ${0.65 * beamAlpha})`);
+    beamGrad.addColorStop(1, `rgba(255, 0, 110, ${0.18 * beamAlpha})`);
+    fxCtx.fillStyle = beamGrad;
+    fxCtx.beginPath();
+    fxCtx.moveTo(sp.sx + dir * 24, sp.sy - 9);
+    fxCtx.lineTo(sp.tx + dir * 32, sp.ty - 98);
+    fxCtx.lineTo(sp.tx + dir * 32, sp.ty + 98);
+    fxCtx.lineTo(sp.sx + dir * 24, sp.sy + 9);
+    fxCtx.closePath();
+    fxCtx.fill();
+
+    // (B) 沿著光束推進的縮放圓環
+    for (let i = 0; i < 4; i++) {
+      const rt = (sp.t * 0.055 + i * 0.25) % 1;
+      const rx = sp.sx + (sp.tx - sp.sx) * rt;
+      const ry = sp.sy + (sp.ty - sp.sy) * rt;
+      const radius = 14 + rt * 58;
+      fxCtx.strokeStyle = i % 2 === 0
+        ? `rgba(255, 190, 11, ${(1 - rt * 0.35) * beamAlpha})`
+        : `rgba(255, 77, 166, ${(1 - rt * 0.35) * beamAlpha})`;
+      fxCtx.lineWidth = 4.5;
+      fxCtx.shadowBlur = 14; fxCtx.shadowColor = "#ff006e";
+      fxCtx.beginPath();
+      fxCtx.ellipse(rx, ry, radius * 0.34, radius, 0, 0, Math.PI * 2);
+      fxCtx.stroke();
+    }
+
+    // (C) 對手周圍向內收縮的比例尺符文
+    fxCtx.font = "900 italic 19px 'Noto Sans TC', sans-serif";
+    fxCtx.textAlign = "center";
+    fxCtx.fillStyle = `rgba(255, 229, 102, ${beamAlpha})`;
+    fxCtx.shadowBlur = 10; fxCtx.shadowColor = "#ff006e";
+    sp.runes.forEach((txt, i) => {
+      const ang = sp.t * 0.12 + i * (Math.PI * 2 / sp.runes.length);
+      const shrinkFactor = 1 - prog * 0.52;
+      const rx = sp.tx + Math.cos(ang) * (76 * shrinkFactor);
+      const ry = sp.ty + Math.sin(ang) * (62 * shrinkFactor);
+      fxCtx.fillText(txt, rx, ry);
+    });
+    fxCtx.restore();
+
+    if (sp.t >= 16 && !sp.burstDone) {
+      sp.burstDone = true;
+      fxWaves.push({ x: sp.tx, y: sp.ty, r: 120, maxR: 16, color: "#ff006e", life: 1, shape: "diamond" });
+      for (let k = 0; k < 20; k++) {
+        const a = (k / 20) * Math.PI * 2;
+        const spd = 4 + Math.random() * 8;
+        fxParticles.push({
+          x: sp.tx, y: sp.ty, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 1.5,
+          size: 5 + Math.random() * 5,
+          color: k % 2 === 0 ? "#ffbe0b" : "#ff006e",
+          shape: "diamond", rot: a, vrot: 0.25,
+          life: 1, decay: 0.03
+        });
+      }
+    }
+    return sp.t < sp.dur;
+  }
+
+  return false;
+}
+
+function tickFxCanvas() {
+  if (fxParticles.length || fxWaves.length || fxSlashes.length || fxSpecials.length) {
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+    // 1. 專屬大招動畫
+    for (let i = fxSpecials.length - 1; i >= 0; i--) {
+      if (!drawSpecialFx(fxSpecials[i])) fxSpecials.splice(i, 1);
+    }
+
+    // 2. 擴散衝擊波（支援圓形／方形／菱形）
+    for (let i = fxWaves.length - 1; i >= 0; i--) {
+      const w = fxWaves[i];
+      w.r += (w.maxR - w.r) * 0.22;
+      w.life -= 0.05;
+      if (w.life <= 0) { fxWaves.splice(i, 1); continue; }
+      fxCtx.save();
+      fxCtx.globalAlpha = w.life;
+      fxCtx.strokeStyle = w.color;
+      fxCtx.lineWidth = 8 * w.life;
+      fxCtx.shadowBlur = 14; fxCtx.shadowColor = w.color;
+      if (w.shape === "square" || w.shape === "diamond") {
+        fxCtx.translate(w.x, w.y);
+        fxCtx.rotate(w.shape === "diamond" ? Math.PI / 4 : (1 - w.life) * 0.8);
+        fxCtx.strokeRect(-w.r * 0.72, -w.r * 0.72, w.r * 1.44, w.r * 1.44);
+      } else {
+        fxCtx.beginPath();
+        fxCtx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+        fxCtx.stroke();
+      }
+      fxCtx.restore();
+    }
+
+    // 3. 斬擊光痕
+    for (let i = fxSlashes.length - 1; i >= 0; i--) {
+      const s = fxSlashes[i];
+      s.life -= 0.08;
+      if (s.life <= 0) { fxSlashes.splice(i, 1); continue; }
+      fxCtx.save();
+      fxCtx.translate(s.x, s.y);
+      fxCtx.rotate(s.angle);
+      fxCtx.globalAlpha = s.life;
+      fxCtx.fillStyle = s.color;
+      fxCtx.shadowBlur = 16; fxCtx.shadowColor = s.color;
+      fxCtx.beginPath();
+      fxCtx.ellipse(0, 0, s.len * (1.2 - s.life * 0.4), 10 * s.life, 0, 0, Math.PI * 2);
+      fxCtx.fill();
+      fxCtx.restore();
+    }
+
+    // 4. 火花與幾何／橘子粒子
+    for (let i = fxParticles.length - 1; i >= 0; i--) {
+      const p = fxParticles[i];
+      p.x += p.vx; p.y += p.vy;
+      p.vy += 0.22;
+      p.vx *= 0.96;
+      p.rot += p.vrot;
+      p.life -= p.decay;
+      if (p.life <= 0) { fxParticles.splice(i, 1); continue; }
+      fxCtx.save();
+      fxCtx.translate(p.x, p.y);
+      fxCtx.rotate(p.rot);
+      fxCtx.globalAlpha = p.life;
+      fxCtx.fillStyle = p.color;
+      fxCtx.shadowBlur = 10; fxCtx.shadowColor = p.color;
+      const sz = p.size * (0.4 + p.life * 0.6);
+
+      if (p.shape === "square") {
+        fxCtx.fillRect(-sz, -sz, sz * 2, sz * 2);
+      } else if (p.shape === "triangle") {
+        fxCtx.beginPath();
+        fxCtx.moveTo(0, -sz * 1.2); fxCtx.lineTo(sz * 1.1, sz); fxCtx.lineTo(-sz * 1.1, sz);
+        fxCtx.closePath(); fxCtx.fill();
+      } else if (p.shape === "diamond") {
+        fxCtx.beginPath();
+        fxCtx.moveTo(0, -sz * 1.3); fxCtx.lineTo(sz * 0.85, 0); fxCtx.lineTo(0, sz * 1.3); fxCtx.lineTo(-sz * 0.85, 0);
+        fxCtx.closePath(); fxCtx.fill();
+      } else if (p.shape === "yuzu") {
+        // 溫泉橘子（圓球＋綠葉）
+        fxCtx.beginPath(); fxCtx.arc(0, 0, sz, 0, Math.PI * 2); fxCtx.fill();
+        fxCtx.fillStyle = "#06d6a0";
+        fxCtx.beginPath(); fxCtx.ellipse(2, -sz, 4, 2, -0.4, 0, Math.PI * 2); fxCtx.fill();
+      } else if (p.shape === "leaf") {
+        // 基準熊貓翠綠竹葉
+        fxCtx.beginPath(); fxCtx.ellipse(0, 0, sz * 1.45, sz * 0.48, 0, 0, Math.PI * 2); fxCtx.fill();
+      } else {
+        fxCtx.beginPath(); fxCtx.arc(0, 0, sz, 0, Math.PI * 2); fxCtx.fill();
+      }
+      fxCtx.restore();
+    }
+  } else if (fxCanvas.width > 0) {
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+  }
+  requestAnimationFrame(tickFxCanvas);
+}
+requestAnimationFrame(tickFxCanvas);
+
+/* =====================================================================
+ * 4. 角色（含專屬能量色與大招名稱）與遊戲狀態
+ * ===================================================================== */
+const CHARACTERS = [
+  {
+    id: "shiba", name: "數值柴犬", role: "均衡戰士", ult: "柴犬超級流星拳",
+    perk: "⚖️ 均衡萬用", color: "#fb8500",
+    bannerBg: "linear-gradient(90deg, #c9184a, #fb8500, #ffbe0b)",
+    hp: 140, light: 11, heavy: 14, crit: 18, ex: 20, exCrit: 26, ultDmg: 42,
+    shields: 1, ultHeal: 0, ultShrink: false,
+    bars: { hp: 60, atk: 65, ex: 60 },
+    svg: `<svg viewBox="0 0 120 120"><defs><radialGradient id="gShiba" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffd166"/><stop offset="100%" stop-color="#e76f51"/></radialGradient></defs><circle cx="60" cy="64" r="40" fill="url(#gShiba)" stroke="#2b170c" stroke-width="5"/><polygon points="26,38 35,10 53,30" fill="#f4a261" stroke="#2b170c" stroke-width="5"/><polygon points="94,38 85,10 67,30" fill="#f4a261" stroke="#2b170c" stroke-width="5"/><ellipse cx="60" cy="76" rx="25" ry="18" fill="#fff3e0"/><circle cx="45" cy="56" r="6" fill="#1e120a"/><circle cx="43" cy="54" r="2" fill="#fff"/><circle cx="75" cy="56" r="6" fill="#1e120a"/><circle cx="73" cy="54" r="2" fill="#fff"/><ellipse cx="60" cy="69" rx="7" ry="5" fill="#1e120a"/><path d="M51,81 Q60,90 69,81" fill="none" stroke="#1e120a" stroke-width="4" stroke-linecap="round"/><path d="M24,48 Q60,36 96,48" fill="none" stroke="#ff006e" stroke-width="5" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "slime", name: "幾何史萊姆", role: "重裝騎士", ult: "正方體大爆炸",
+    perk: "🛡 護盾可用2次", color: "#9b5de5",
+    bannerBg: "linear-gradient(90deg, #3c096c, #7b2cbf, #ff006e)",
+    hp: 175, light: 9, heavy: 11, crit: 14, ex: 18, exCrit: 24, ultDmg: 34,
+    shields: 2, ultHeal: 0, ultShrink: false,
+    bars: { hp: 100, atk: 42, ex: 45 },
+    svg: `<svg viewBox="0 0 120 120"><defs><radialGradient id="gSlime" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#e0aaff"/><stop offset="100%" stop-color="#7b2cbf"/></radialGradient></defs><path d="M20,88 Q18,26 60,24 Q102,26 100,88 Q60,104 20,88 Z" fill="url(#gSlime)" stroke="#240046" stroke-width="5"/><ellipse cx="42" cy="46" rx="9" ry="13" fill="#fff" opacity="0.5" transform="rotate(-25 42 46)"/><circle cx="46" cy="64" r="6.5" fill="#18002e"/><circle cx="44" cy="62" r="2.2" fill="#fff"/><circle cx="74" cy="64" r="6.5" fill="#18002e"/><circle cx="72" cy="62" r="2.2" fill="#fff"/><path d="M51,77 Q60,86 69,77" fill="none" stroke="#18002e" stroke-width="4" stroke-linecap="round"/></svg>`
+  },
+  {
+    id: "capy", name: "速率水豚", role: "爆發刺客", ult: "音速溫泉衝撞",
+    perk: "⚡ 暴擊大招超痛", color: "#d97706",
+    bannerBg: "linear-gradient(90deg, #7c2d12, #d97706, #ff9f1c)",
+    hp: 115, light: 13, heavy: 17, crit: 22, ex: 20, exCrit: 26, ultDmg: 48,
+    shields: 1, ultHeal: 0, ultShrink: false,
+    bars: { hp: 35, atk: 100, ex: 60 },
+    svg: `<svg viewBox="0 0 120 120"><defs><radialGradient id="gCapy" cx="40%" cy="35%" r="65%"><stop offset="0%" stop-color="#e3a876"/><stop offset="100%" stop-color="#a86434"/></radialGradient></defs><rect x="22" y="34" width="76" height="62" rx="30" fill="url(#gCapy)" stroke="#3d2210" stroke-width="5"/><circle cx="38" cy="36" r="10" fill="#a06a43" stroke="#3d2210" stroke-width="4"/><circle cx="82" cy="36" r="10" fill="#a06a43" stroke="#3d2210" stroke-width="4"/><circle cx="60" cy="26" r="12" fill="#ff9f1c" stroke="#3d2210" stroke-width="3.5"/><path d="M58,14 L63,11 L61,17" fill="#06d6a0"/><line x1="39" y1="60" x2="52" y2="60" stroke="#24140a" stroke-width="5.5" stroke-linecap="round"/><line x1="68" y1="60" x2="81" y2="60" stroke="#24140a" stroke-width="5.5" stroke-linecap="round"/><ellipse cx="60" cy="75" rx="17" ry="11" fill="#7d4a27"/></svg>`
+  },
+  {
+    id: "cat", name: "圓周貓咪", role: "集氣法師", ult: "黃金圓規龍捲風",
+    perk: "🌀 2~3題滿氣", color: "#00b4d8",
+    bannerBg: "linear-gradient(90deg, #023e8a, #0096c7, #00f5d4)",
+    hp: 125, light: 10, heavy: 12, crit: 15, ex: 45, exCrit: 55, ultDmg: 44,
+    shields: 1, ultHeal: 0, ultShrink: false,
+    bars: { hp: 46, atk: 52, ex: 100 },
+    svg: `<svg viewBox="0 0 120 120"><defs><radialGradient id="gCat" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="#caf0f8"/><stop offset="100%" stop-color="#48cae4"/></radialGradient></defs><circle cx="60" cy="65" r="39" fill="url(#gCat)" stroke="#0d2149" stroke-width="5"/><polygon points="27,42 25,12 51,32" fill="#90e0ef" stroke="#0d2149" stroke-width="5"/><polygon points="93,42 95,12 69,32" fill="#90e0ef" stroke="#0d2149" stroke-width="5"/><circle cx="45" cy="59" r="6.5" fill="#0d2149"/><circle cx="43" cy="57" r="2.2" fill="#fff"/><circle cx="75" cy="59" r="6.5" fill="#0d2149"/><circle cx="73" cy="57" r="2.2" fill="#fff"/><polygon points="55,68 65,68 60,74" fill="#ff2a6d"/><line x1="16" y1="67" x2="35" y2="70" stroke="#0d2149" stroke-width="3.5" stroke-linecap="round"/><line x1="85" y1="70" x2="104" y2="67" stroke="#0d2149" stroke-width="3.5" stroke-linecap="round"/><circle cx="38" cy="74" r="6" fill="#ff85a1" opacity="0.75"/><circle cx="82" cy="74" r="6" fill="#ff85a1" opacity="0.75"/></svg>`
+  },
+  {
+    id: "panda", name: "基準熊貓", role: "治癒聖騎士", ult: "回春竹林",
+    perk: "💚 大招回血+24", color: "#2dc653",
+    bannerBg: "linear-gradient(90deg, #0b525b, #1b998b, #52b788)",
+    hp: 145, light: 9, heavy: 12, crit: 15, ex: 20, exCrit: 26, ultDmg: 28,
+    shields: 1, ultHeal: 24, ultShrink: false,
+    bars: { hp: 72, atk: 46, ex: 60 },
+    svg: `<svg viewBox="0 0 120 120"><defs><radialGradient id="gPanda" cx="40%" cy="30%" r="70%"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#dbe7e4"/></radialGradient></defs><circle cx="32" cy="30" r="14" fill="#1b1b22" stroke="#111" stroke-width="4"/><circle cx="88" cy="30" r="14" fill="#1b1b22" stroke="#111" stroke-width="4"/><circle cx="60" cy="64" r="40" fill="url(#gPanda)" stroke="#1b1b22" stroke-width="5"/><path d="M23,46 Q60,34 97,46" fill="none" stroke="#2dc653" stroke-width="7" stroke-linecap="round"/><path d="M84,32 Q98,20 104,34 Q90,40 84,32 Z" fill="#52b788" stroke="#1b4332" stroke-width="2.5"/><ellipse cx="43" cy="60" rx="11" ry="13" fill="#1b1b22" transform="rotate(-15 43 60)"/><ellipse cx="77" cy="60" rx="11" ry="13" fill="#1b1b22" transform="rotate(15 77 60)"/><circle cx="44" cy="58" r="3.5" fill="#fff"/><circle cx="76" cy="58" r="3.5" fill="#fff"/><ellipse cx="60" cy="70" rx="7" ry="5" fill="#1b1b22"/><path d="M51,80 Q60,88 69,80" fill="none" stroke="#1b1b22" stroke-width="4" stroke-linecap="round"/><circle cx="33" cy="76" r="5.5" fill="#ff8fa3" opacity="0.65"/><circle cx="87" cy="76" r="5.5" fill="#ff8fa3" opacity="0.65"/></svg>`
+  },
+  {
+    id: "fox", name: "比例尺狐狸", role: "幻術干擾師", ult: "縮小燈光束",
+    perk: "🔍 縮小降攻+扣氣", color: "#ff006e",
+    bannerBg: "linear-gradient(90deg, #590d22, #ff006e, #ffbe0b)",
+    hp: 135, light: 10, heavy: 13, crit: 17, ex: 22, exCrit: 28, ultDmg: 36,
+    shields: 1, ultHeal: 0, ultShrink: true,
+    bars: { hp: 56, atk: 60, ex: 72 },
+    svg: `<svg viewBox="0 0 120 120"><defs><radialGradient id="gFox" cx="40%" cy="30%" r="70%"><stop offset="0%" stop-color="#ff9f1c"/><stop offset="100%" stop-color="#e63946"/></radialGradient></defs><polygon points="22,48 20,10 52,32" fill="#e63946" stroke="#2d0a1a" stroke-width="5"/><polygon points="26,38 25,18 44,32" fill="#ffbe0b"/><polygon points="98,48 100,10 68,32" fill="#e63946" stroke="#2d0a1a" stroke-width="5"/><polygon points="94,38 95,18 76,32" fill="#ffbe0b"/><path d="M22,56 Q22,28 60,28 Q98,28 98,56 Q96,96 60,102 Q24,96 22,56 Z" fill="url(#gFox)" stroke="#2d0a1a" stroke-width="5"/><path d="M24,62 Q44,64 60,100 Q76,64 96,62 Q92,94 60,102 Q28,94 24,62 Z" fill="#fff5e6"/><circle cx="60" cy="42" r="7" fill="#ffbe0b" stroke="#2d0a1a" stroke-width="3"/><circle cx="60" cy="42" r="2.5" fill="#ff006e"/><path d="M37,58 Q46,52 53,59" fill="none" stroke="#2d0a1a" stroke-width="4.5" stroke-linecap="round"/><path d="M67,59 Q74,52 83,58" fill="none" stroke="#2d0a1a" stroke-width="4.5" stroke-linecap="round"/><circle cx="45" cy="60" r="3.5" fill="#2d0a1a"/><circle cx="75" cy="60" r="3.5" fill="#2d0a1a"/><polygon points="54,74 66,74 60,81" fill="#2d0a1a"/></svg>`
+  }
+];
+
+const net = { ref: null, me: "p1", replay: false, queue: [], started: false };
+const online = () => state.mode === "online";
+const isLocal = p => online() ? p === net.me : !(p === "p2" && state.mode === "cpu");
+let state = {
+  mode: "cpu", diff: "easy", p1Char: 0, p2Char: 4,
+  timeLeft: 480, running: false, paused: false, ultLock: false,
+  loopId: null, timers: [], aiCooldown: 0, wrongLogs: [],
+  p1: {}, p2: {}
+};
+
+function scheduleTimeout(fn, ms) {
+  const id = setTimeout(() => {
+    state.timers = state.timers.filter(t => t !== id);
+    fn();
+  }, ms);
+  state.timers.push(id);
+  return id;
+}
+
+function clearPendingTimers() {
+  state.timers.forEach(id => clearTimeout(id));
+  state.timers = [];
+}
+
+function makeFighter(charIdx) {
+  const c = CHARACTERS[charIdx] || CHARACTERS[0];
+  return {
+    hp: c.hp, maxHp: c.hp, ex: 0, combo: 0,
+    shieldsLeft: c.shields, shieldTime: 0,
+    shrinkTime: 0, stunTime: 0,
+    currentQ: null, isUltQ: false, qTimeLeft: 10, qTimeMax: 10,
+    deck: [], correct: 0, wrong: 0
+  };
+}
+
+function drawNextQuestion(p) {
+  const f = state[p];
+  if (f.deck.length === 0) {
+    const src = getPoolForDiff(getActiveBank(), state.diff);
+    f.deck = shuffle(src);
+  }
+  const item = f.deck.pop();
+  if (item.options.some(o => /以上|以下|皆/.test(o))) f.currentQ = item;
+  else {
+    const order = shuffle([0, 1, 2, 3]);
+    f.currentQ = { q: item.q, options: order.map(i => item.options[i]), ans: order.indexOf(item.ans) };
+  }
+  f.qTimeMax = DIFF_TIME[state.diff] || 10;
+  f.qTimeLeft = f.qTimeMax;
+  renderQuestion(p);
+}
+
+function renderQuestion(p) {
+  if (!isLocal(p)) return;
+  const f = state[p];
+  if (!f.currentQ) return;
+  const char = CHARACTERS[state[p + "Char"]];
+  const prefix = f.isUltQ ? `【💥${char.ult}】` : "";
+  document.getElementById(p + "QTitle").textContent = `${prefix}${f.currentQ.q}`;
+  document.getElementById(p + "QOpts").innerHTML = f.currentQ.options.map((opt, idx) =>
+    `<button class="ans-btn" onclick="submitAnswer('${p}', ${idx})">
+      <span class="ans-letter">${LETTERS[idx]}</span>
+      <span>${escapeHtml(opt)}</span>
+    </button>`
+  ).join("");
+}
+
+function renderCharPickers() {
+  ["p1", "p2"].forEach(p => {
+    document.getElementById(p + "CharList").innerHTML = CHARACTERS.map((c, i) => `
+      <div class="char-card ${state[p + 'Char'] === i ? 'active-' + p : ''}" onclick="state['${p}Char']=${i};playSFX('click');renderCharPickers();">
+        ${c.svg}
+        <div class="cname">${c.name}</div>
+        <div class="char-role">${c.role}</div>
+        <div class="stat-bars">
+          <div class="stat-row"><span>血</span><div class="stat-track"><div class="stat-fill stat-hp" style="width:${c.bars.hp}%"></div></div></div>
+          <div class="stat-row"><span>攻</span><div class="stat-track"><div class="stat-fill stat-atk" style="width:${c.bars.atk}%"></div></div></div>
+          <div class="stat-row"><span>氣</span><div class="stat-track"><div class="stat-fill stat-ex" style="width:${c.bars.ex}%"></div></div></div>
+        </div>
+        <div class="char-perk">${c.perk}</div>
+      </div>`).join("");
+  });
+}
+renderCharPickers();
+loadBanks();
+
+document.querySelectorAll("[data-mode]").forEach(btn => {
+  btn.onclick = () => {
+    playSFX("click");
+    document.querySelectorAll("[data-mode]").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    state.mode = btn.dataset.mode;
+    document.getElementById("p2PickerLabel").textContent = state.mode === "cpu" ? "電腦 AI 選擇角色（含專屬大招）" : "2P 紅隊選擇角色（含專屬大招）";
+  };
+});
+document.querySelectorAll("[data-diff]").forEach(btn => {
+  btn.onclick = () => {
+    if (btn.disabled) return;
+    playSFX("click");
+    document.querySelectorAll("[data-diff]").forEach(b => b.classList.remove("selected"));
+    btn.classList.add("selected");
+    state.diff = btn.dataset.diff;
+  };
+});
+document.getElementById("startBtn").onclick = startGame;
+
+/* =====================================================================
+ * 5. 戰鬥主迴圈與兩段式大絕招演出
+ * ===================================================================== */
+function startGame() {
+  if (AUTO_BANKS.some(b => b.id === activeBankId)) refreshAutoBank();
+  const pool = getPoolForDiff(getActiveBank(), state.diff);
+  if (pool.length === 0) { alert("目前選擇的題庫與難度沒有題目，請切換其他難度或題庫！"); return; }
+
+  clearInterval(state.loopId);
+  clearPendingTimers();
+  fxParticles = []; fxWaves = []; fxSlashes = []; fxSpecials = [];
+
+  document.getElementById("lobby").style.display = "none";
+  document.getElementById("resultModal").style.display = "none";
+  document.getElementById("pauseModal").style.display = "none";
+  document.getElementById("ultSplash").style.display = "none";
+  document.getElementById("koOverlay").style.display = "none";
+  document.getElementById("gameScreen").style.display = "flex";
+  resizeFxCanvas();
+
+  state.p1 = makeFighter(state.p1Char);
+  state.p2 = makeFighter(state.p2Char);
+  state.timeLeft = 480;
+  state.running = true;
+  state.paused = false;
+  state.ultLock = false;
+  state.wrongLogs = [];
+  state.aiCooldown = state.diff === "easy" ? 16 : 14;
+
+  const timerBox = document.getElementById("timerBox");
+  timerBox.textContent = "480";
+  timerBox.classList.remove("timer-pinch");
+  document.getElementById("pauseBtn").textContent = "⏸";
+
+  const c1 = CHARACTERS[state.p1Char];
+  const c2 = CHARACTERS[state.p2Char];
+  document.getElementById("p1NameHud").textContent = `1P ${c1.name}（${c1.role}）`;
+  document.getElementById("p2NameHud").textContent = (state.mode === "cpu" ? "電腦 " : "2P ") + `${c2.name}（${c2.role}）`;
+  document.getElementById("p1Avatar").innerHTML = c1.svg;
+  document.getElementById("p2Avatar").innerHTML = `<div class="p2-svg">${c2.svg}</div>`;
+
+  const isCpu = state.mode === "cpu";
+  document.getElementById("p2SkillRow").style.display = isCpu ? "none" : "grid";
+  document.getElementById("p2QTimerWrap").style.display = isCpu ? "none" : "block";
+  document.getElementById("p2QBox").style.display = isCpu ? "none" : "flex";
+  document.getElementById("aiStatusBox").style.display = isCpu ? "flex" : "none";
+
+  ["p1", "p2"].forEach(p => {
+    document.getElementById(p + "Shield").classList.remove("active");
+    document.getElementById(p + "Overlay").classList.remove("show");
+    document.getElementById(p + "Wrap").classList.remove("dizzy-fx", "shrunk-fx", "ex-max-aura", "heal-glow", "hit-shrink");
+    document.getElementById(p + "Debuff").classList.remove("show");
+  });
+
+  ["p1", "p2"].forEach(p => document.getElementById(p + "QTitle").closest(".player-panel").style.display = online() && p !== net.me ? "none" : "");
+  document.getElementById("pauseBtn").style.visibility = online() ? "hidden" : "visible";
+  document.querySelector(".controls-area").classList.toggle("solo", online());
+  ["p1", "p2"].filter(isLocal).forEach(drawNextQuestion);
+  updateHud();
+  setToast(`題庫：${getActiveBank().name} ｜ FIGHT！`);
+
+  playSFX("start");
+  if (bgmEnabled) startBGM();
+
+  let acc = 0;
+  state.loopId = setInterval(() => {
+    if (!state.running || state.paused || state.ultLock) return;
+
+    const dt = 0.1;
+    acc += dt;
+    if (acc >= 1) {
+      acc -= 1;
+      state.timeLeft--;
+      timerBox.textContent = Math.max(0, state.timeLeft);
+      if (state.timeLeft <= 20) timerBox.classList.add("timer-pinch");
+      if (state.timeLeft <= 0) { endGame(false); return; }
+    }
+
+    ["p1", "p2"].forEach(p => {
+      const f = state[p];
+      if (f.shieldTime > 0) {
+        f.shieldTime -= dt;
+        if (f.shieldTime <= 0) {
+          f.shieldTime = 0;
+          document.getElementById(p + "Shield").classList.remove("active");
+          updateHud();
+        }
+      }
+      if (f.shrinkTime > 0) {
+        f.shrinkTime -= dt;
+        const badge = document.getElementById(p + "Debuff");
+        if (f.shrinkTime <= 0) {
+          f.shrinkTime = 0;
+          document.getElementById(p + "Wrap").classList.remove("shrunk-fx");
+          badge.classList.remove("show");
+        } else {
+          badge.textContent = `🔍 縮小 -25%攻 (${f.shrinkTime.toFixed(1)}s)`;
+        }
+      }
+      if (f.stunTime > 0) {
+        f.stunTime -= dt;
+        if (f.stunTime <= 0) {
+          document.getElementById(p + "Wrap").classList.remove("dizzy-fx");
+          document.getElementById(p + "Overlay").classList.remove("show");
+          if (isLocal(p)) drawNextQuestion(p);
+        }
+        return;
+      }
+      if (isLocal(p) && f.currentQ) {
+        f.qTimeLeft -= dt;
+        document.getElementById(p + "QTimer").style.width = Math.max(0, (f.qTimeLeft / f.qTimeMax) * 100) + "%";
+        if (f.qTimeLeft <= 0) {
+          recordWrong(p, f.currentQ, "（超時未答）");
+          f.wrong++; f.combo = 0; f.isUltQ = false;
+          stunFighter(p, 1.5, "⏰ 超時落空！");
+        }
+      }
+    });
+
+    if (state.mode === "cpu" && state.p2.stunTime <= 0) {
+      state.aiCooldown -= dt;
+      if (state.aiCooldown <= 0) {
+        runAiTurn();
+        const base = state.diff === "easy" ? 14 : 12;
+        state.aiCooldown = base + Math.random() * 5;
+      }
+    }
+  }, 100);
+}
+
+function togglePause() {
+  if (!state.running || state.ultLock) return;
+  state.paused = !state.paused;
+  document.getElementById("pauseModal").style.display = state.paused ? "flex" : "none";
+  document.getElementById("pauseBtn").textContent = state.paused ? "▶" : "⏸";
+  if (state.paused) stopBGM();
+  else if (bgmEnabled) startBGM();
+}
+
+function backToLobby() {
+  clearInterval(state.loopId);
+  clearPendingTimers();
+  stopBGM();
+  state.running = false;
+  state.ultLock = false;
+  document.getElementById("ultSplash").style.display = "none";
+  document.getElementById("koOverlay").style.display = "none";
+  document.getElementById("pauseModal").style.display = "none";
+  document.getElementById("resultModal").style.display = "none";
+  document.getElementById("gameScreen").style.display = "none";
+  document.getElementById("lobby").style.display = "flex";
+}
+
+function triggerUltQuestion(p) {
+  const f = state[p];
+  if (!state.running || state.paused || state.ultLock || f.ex < 100 || f.stunTime > 0) return;
+  const char = CHARACTERS[state[p + "Char"]];
+  f.isUltQ = true;
+  playSFX("click");
+  drawNextQuestion(p);
+  setToast(`🔥 ${p.toUpperCase()} 詠唱【${char.ult}】！答對立刻發動超必殺！`);
+}
+
+function submitAnswer(p, idx) {
+  if (!state.running || state.paused || state.ultLock) return;
+  const f = state[p];
+  if (f.stunTime > 0 || !f.currentQ) return;
+
+  if (idx === f.currentQ.ans) {
+    f.correct++;
+    f.combo++;
+    const isFast = f.qTimeLeft >= f.qTimeMax * 0.5;
+    if (f.isUltQ) {
+      f.isUltQ = false;
+      executeUltSequence(p);
+    } else {
+      const isCrit = f.combo >= 2 && isFast;
+      executeAttack(p, isCrit ? "crit" : (f.combo >= 2 ? "heavy" : "light"), isCrit);
+      drawNextQuestion(p);
+    }
+  } else {
+    recordWrong(p, f.currentQ, `${LETTERS[idx]}. ${f.currentQ.options[idx]}`);
+    f.wrong++; f.combo = 0;
+    if (f.isUltQ) { f.ex = 50; f.isUltQ = false; }
+    const sec = state.diff === "easy" ? 1.5 : state.diff === "hard" ? 3.2 : 2.5;
+    stunFighter(p, sec, "💫 答錯硬直！");
+  }
+  updateHud();
+}
+
+/* ---------- 普通／重拳／秒答暴擊 ---------- */
+function executeAttack(attacker, type, isCrit) {
+  const defender = attacker === "p1" ? "p2" : "p1";
+  const atkChar = CHARACTERS[state[attacker + "Char"]];
+  const atkFighter = state[attacker];
+
+  let baseDmg = type === "crit" ? atkChar.crit : type === "heavy" ? atkChar.heavy : atkChar.light;
+  const shrunk = atkFighter.shrinkTime > 0;
+  if (shrunk) baseDmg = Math.max(1, Math.round(baseDmg * 0.75));
+
+  const prevEx = atkFighter.ex;
+  atkFighter.ex = Math.min(100, atkFighter.ex + (isCrit ? atkChar.exCrit : atkChar.ex));
+  playSFX(isCrit ? "crit" : type);
+  if (prevEx < 100 && atkFighter.ex >= 100) {
+    setTimeout(() => playSFX("exMax"), 180);
+  }
+  if (isCrit) triggerFlash();
+
+  let finalDmg = baseDmg;
+  if (state[defender].shieldTime > 0) {
+    finalDmg = 0;
+    setToast(`🛡 ${defender.toUpperCase()} 完美格擋！0 傷害`);
+    playSFX("block");
+  } else if (isCrit) {
+    setToast(`⚡ ${atkChar.name} 秒答暴擊！造成 ${finalDmg} 傷害${shrunk ? "（縮小減弱）" : ""}！`);
+  }
+
+  state[defender].hp = Math.max(0, state[defender].hp - finalDmg);
+
+  const atkWrap = document.getElementById(attacker + "Wrap");
+  const defWrap = document.getElementById(defender + "Wrap");
+  atkWrap.classList.remove("atk-p1", "atk-p2", "sonic-p1", "sonic-p2"); void atkWrap.offsetWidth;
+  atkWrap.classList.add(attacker === "p1" ? "atk-p1" : "atk-p2");
+
+  if (finalDmg > 0) {
+    defWrap.classList.remove("hit-p1", "hit-p2", "hit-tornado", "hit-shrink"); void defWrap.offsetWidth;
+    defWrap.classList.add(defender === "p1" ? "hit-p1" : "hit-p2");
+    spawnCanvasImpact(defender, atkChar.color, type);
+    spawnDmg(defender, isCrit ? `⚡CRIT -${finalDmg}` : `-${finalDmg}`, isCrit ? "#ffbe0b" : "#ff4d6d");
+
+    const arena = document.getElementById("arena");
+    arena.classList.remove("shake-light", "shake-heavy"); void arena.offsetWidth;
+    arena.classList.add(isCrit ? "shake-heavy" : "shake-light");
+  } else {
+    spawnCanvasImpact(defender, "#00f5d4", "light");
+    spawnDmg(defender, "🛡 BLOCK!", "#00f5d4");
+  }
+  updateHud();
+  if (state[defender].hp <= 0) endGame(true);
+}
+
+/* ---------- 兩段式角色專屬大絕招演出（期間凍結計時） ---------- */
+function executeUltSequence(attacker) {
+  const defender = attacker === "p1" ? "p2" : "p1";
+  const atkChar = CHARACTERS[state[attacker + "Char"]];
+  const casterLabel = (attacker === "p1" ? "1P " : (state.mode === "cpu" ? "電腦 " : "2P ")) + atkChar.name;
+
+  state.ultLock = true;
+  state[attacker].ex = 0;
+  updateHud();
+
+  // 第一段（0ms ~ 880ms）：定格特寫＋顯示大招名稱
+  setToast(`💥 ${casterLabel} 發動超必殺【${atkChar.ult}】！（計時凍結）`);
+  showUltSplash(casterLabel, `${atkChar.ult}！`, atkChar.svg, atkChar.bannerBg);
+  playSFX("ultCharge");
+  triggerFlash();
+
+  // 第二段（880ms 起）：收掉特寫橫幅，舞台上演該角色專屬動畫
+  scheduleTimeout(() => {
+    if (!state.running) return;
+    document.getElementById("ultSplash").style.display = "none";
+
+    playSFX("ultCast", atkChar.id);
+    spawnUltAnimation(atkChar.id, attacker, defender);
+
+    const atkWrap = document.getElementById(attacker + "Wrap");
+    atkWrap.classList.remove("atk-p1", "atk-p2", "sonic-p1", "sonic-p2"); void atkWrap.offsetWidth;
+    if (atkChar.id === "capy") {
+      atkWrap.classList.add(attacker === "p1" ? "sonic-p1" : "sonic-p2");
+    } else {
+      atkWrap.classList.add(attacker === "p1" ? "atk-p1" : "atk-p2");
+    }
+
+    const hitDelay = atkChar.id === "slime" ? 370 : atkChar.id === "shiba" ? 300 : 270;
+
+    scheduleTimeout(() => {
+      if (!state.running) return;
+      const atkFighter = state[attacker];
+      const defFighter = state[defender];
+
+      let rawUlt = atkChar.ultDmg;
+      if (atkFighter.shrinkTime > 0) rawUlt = Math.max(12, Math.round(rawUlt * 0.75));
+
+      let finalDmg = rawUlt;
+      const blocked = defFighter.shieldTime > 0;
+      if (blocked) {
+        finalDmg = 10;
+        playSFX("block");
+      }
+
+      defFighter.hp = Math.max(0, defFighter.hp - finalDmg);
+
+      // 角色專屬大招效果：基準熊貓回血 / 比例尺狐狸縮小降攻並扣氣
+      if (atkChar.ultHeal > 0) {
+        const before = atkFighter.hp;
+        atkFighter.hp = Math.min(atkFighter.maxHp, atkFighter.hp + atkChar.ultHeal);
+        const healed = atkFighter.hp - before;
+        playSFX("heal");
+        atkWrap.classList.remove("heal-glow"); void atkWrap.offsetWidth;
+        atkWrap.classList.add("heal-glow");
+        spawnDmg(attacker, `💚 +${healed > 0 ? healed : atkChar.ultHeal}`, "#06d6a0");
+        setToast(blocked
+          ? `🛡 護盾擋下【回春竹林】僅受 10 傷，但熊貓回復了 ${atkChar.ultHeal} 血！`
+          : `🎋 【回春竹林】造成 ${finalDmg} 傷害並回復 ${atkChar.ultHeal} 滴血！`);
+      } else if (atkChar.ultShrink && !blocked) {
+        defFighter.shrinkTime = 8;
+        defFighter.ex = Math.max(0, defFighter.ex - 25);
+        playSFX("shrink");
+        document.getElementById(defender + "Wrap").classList.add("shrunk-fx");
+        const badge = document.getElementById(defender + "Debuff");
+        badge.textContent = "🔍 縮小 -25%攻 (8.0s)";
+        badge.classList.add("show");
+        setToast(`🔍 【縮小燈光束】命中！造成 ${finalDmg} 傷害、縮小 8 秒並扣除 25% 氣條！`);
+      } else if (blocked) {
+        setToast(`🛡 ${defender.toUpperCase()} 護盾硬扛【${atkChar.ult}】！僅受 10 削血`);
+      } else {
+        setToast(`💥 【${atkChar.ult}】命中！造成 ${finalDmg} 超重擊傷害！`);
+      }
+
+      updateHud();
+      triggerFlash();
+
+      const defWrap = document.getElementById(defender + "Wrap");
+      defWrap.classList.remove("hit-p1", "hit-p2", "hit-tornado", "hit-shrink"); void defWrap.offsetWidth;
+      defWrap.classList.add(
+        atkChar.id === "cat" ? "hit-tornado" :
+        atkChar.id === "fox" ? "hit-shrink" :
+        (defender === "p1" ? "hit-p1" : "hit-p2")
+      );
+
+      spawnCanvasImpact(defender, atkChar.color, "ult");
+      spawnDmg(defender, blocked ? "🛡 -10" : `💥-${finalDmg}`, blocked ? "#00f5d4" : "#ffbe0b");
+      if (atkChar.ultShrink && !blocked) {
+        scheduleTimeout(() => spawnDmg(defender, "📉 氣 -25%", "#ff85a1"), 160);
+      }
+
+      const arena = document.getElementById("arena");
+      arena.classList.remove("shake-light", "shake-heavy"); void arena.offsetWidth;
+      arena.classList.add("shake-heavy");
+
+      if (defFighter.hp <= 0) {
+        endGame(true);
+        return;
+      }
+
+      scheduleTimeout(() => {
+        if (!state.running) return;
+        state.ultLock = false;
+        if (!(attacker === "p2" && state.mode === "cpu")) {
+          drawNextQuestion(attacker);
+        }
+        updateHud();
+      }, 620);
+    }, hitDelay);
+  }, 880);
+}
+
+function triggerFlash() {
+  const fl = document.getElementById("flashOverlay");
+  fl.classList.remove("flash-go"); void fl.offsetWidth;
+  fl.classList.add("flash-go");
+}
+
+function stunFighter(p, sec, title) {
+  state[p].stunTime = sec;
+  playSFX("stun");
+  document.getElementById(p + "Wrap").classList.add("dizzy-fx");
+  const ov = document.getElementById(p + "Overlay");
+  ov.innerHTML = `<div>${escapeHtml(title)}</div><div style="font-size:1.15rem;color:#ffd166;">${sec.toFixed(1)} 秒後恢復</div>`;
+  ov.classList.add("show");
+}
+
+function activateShield(p) {
+  const f = state[p];
+  if (!state.running || state.paused || state.ultLock || f.shieldsLeft <= 0 || f.shieldTime > 0 || f.stunTime > 0) return;
+  f.shieldsLeft--;
+  f.shieldTime = 4;
+  document.getElementById(p + "Shield").classList.add("active");
+  playSFX("shieldOn");
+  updateHud();
+  setToast(`🛡 ${p.toUpperCase()} 展開絕對護盾！（持續 4 秒，剩餘 ${f.shieldsLeft} 次）`);
+}
+
+function runAiTurn() {
+  const f = state.p2;
+  const accuracy = state.diff === "easy" ? 0.65 : state.diff === "hard" ? 0.88 : 0.78;
+  const c2 = CHARACTERS[state.p2Char];
+  if (Math.random() < accuracy) {
+    f.correct++; f.combo++;
+    if (f.ex >= 100) {
+      document.getElementById("aiStatusText").textContent = `💥 電腦發動【${c2.ult}】！`;
+      executeUltSequence("p2");
+    } else {
+      const type = f.combo >= 2 ? "heavy" : "light";
+      document.getElementById("aiStatusText").textContent = `電腦打出「${type === "heavy" ? "重拳" : "輕拳"}」！`;
+      executeAttack("p2", type, false);
+    }
+  } else {
+    f.wrong++; f.combo = 0;
+    document.getElementById("aiStatusText").textContent = "電腦失誤陷入硬直！快搶攻！";
+    stunFighter("p2", 2.0, "💫 電腦失誤");
+  }
+  updateHud();
+}
+
+function updateHud() {
+  ["p1", "p2"].forEach(p => {
+    const f = state[p];
+    const c = CHARACTERS[state[p + "Char"]];
+    const hpPct = f.maxHp ? Math.max(0, Math.min(100, (f.hp / f.maxHp) * 100)) : 0;
+
+    document.getElementById(p + "HpFill").style.width = hpPct + "%";
+    document.getElementById(p + "HpTrail").style.width = hpPct + "%";
+    document.getElementById(p + "HpText").textContent = `${f.hp} / ${f.maxHp}`;
+    document.getElementById(p + "HpTrack").classList.toggle("hp-danger", hpPct <= 30 && f.hp > 0);
+
+    const exFill = document.getElementById(p + "ExFill");
+    exFill.style.width = f.ex + "%";
+    exFill.classList.toggle("maxed", f.ex >= 100);
+    document.getElementById(p + "ExText").textContent = f.ex >= 100 ? "MAX!" : `氣 ${f.ex}%`;
+    document.getElementById(p + "Wrap").classList.toggle("ex-max-aura", f.ex >= 100);
+
+    const shBtn = document.getElementById(p + "ShieldBtn");
+    if (shBtn) {
+      shBtn.disabled = f.shieldsLeft <= 0 || f.shieldTime > 0;
+      shBtn.textContent = f.shieldTime > 0
+        ? "🛡 護盾啟動中..."
+        : `🛡 絕對護盾（剩 ${f.shieldsLeft} 次）`;
+    }
+
+    const ultBtn = document.getElementById(p + "UltBtn");
+    if (ultBtn) {
+      ultBtn.disabled = f.ex < 100;
+      ultBtn.classList.toggle("ult-ready", f.ex >= 100);
+      ultBtn.textContent = f.ex >= 100 ? `🔥 發動：${c.ult}！` : `💥 ${c.ult}（氣滿）`;
+    }
+    const comboEl = document.getElementById(p + "Combo");
+    comboEl.textContent = f.combo >= 2 ? `🔥 ${f.combo} COMBO!` : "";
+    comboEl.style.opacity = f.combo >= 2 ? "1" : "0";
+  });
+}
+
+function showUltSplash(casterName, ultTitle, svg, bannerBg) {
+  const el = document.getElementById("ultSplash");
+  document.getElementById("ultCharSvg").innerHTML = svg;
+  document.getElementById("ultCasterName").textContent = casterName;
+  document.getElementById("ultText").textContent = ultTitle;
+  const banner = document.getElementById("cutinBanner");
+  banner.style.background = bannerBg || "#ff006e";
+  banner.style.animation = "none"; void banner.offsetWidth; banner.style.animation = "";
+  el.style.display = "flex";
+}
+
+function spawnDmg(target, text, color) {
+  const wrap = document.getElementById(target + "Wrap");
+  const pop = document.createElement("div");
+  pop.className = "dmg-pop"; pop.style.color = color; pop.textContent = text;
+  wrap.appendChild(pop);
+  setTimeout(() => pop.remove(), 900);
+}
+function setToast(msg) { document.getElementById("statusToast").textContent = msg; }
+
+/* =====================================================================
+ * 6. 錯題回顧與 K.O. 定格結算
+ * ===================================================================== */
+function recordWrong(p, qObj, chosenText) {
+  state.wrongLogs.push({
+    player: p === "p1" ? "1P 藍隊" : "2P 紅隊",
+    q: qObj.q, chosen: chosenText,
+    correct: `${LETTERS[qObj.ans]}. ${qObj.options[qObj.ans]}`
+  });
+}
+
+function openWrongModal() {
+  const list = document.getElementById("wrongList");
+  list.innerHTML = state.wrongLogs.length === 0
+    ? `<div class="wrong-item">太神啦！本場雙方完全沒有答錯任何題目！</div>`
+    : state.wrongLogs.map(item => `
+        <div class="wrong-item">
+          <div><b>[${escapeHtml(item.player)}]</b> ${escapeHtml(item.q)}</div>
+          <div>作答：<b class="ans-bad">${escapeHtml(item.chosen)}</b> ｜ 正確答案：<b class="ans-ok">${escapeHtml(item.correct)}</b></div>
+        </div>`).join("");
+  document.getElementById("wrongModal").style.display = "flex";
+}
+
+function endGame(isKO = false) {
+  if (!state.running) return;
+  state.running = false;
+  state.ultLock = false;
+  clearInterval(state.loopId);
+  stopBGM();
+  playSFX("ko");
+
+  const showResult = () => {
+    document.getElementById("koOverlay").style.display = "none";
+    const p1Pct = state.p1.maxHp ? state.p1.hp / state.p1.maxHp : 0;
+    const p2Pct = state.p2.maxHp ? state.p2.hp / state.p2.maxHp : 0;
+    let title = "平手 DRAW！";
+    if (p1Pct > p2Pct) title = isKO ? "🏆 1P 藍隊 K.O. 勝利！" : "🏆 1P 藍隊 血量比例獲勝！";
+    else if (p2Pct > p1Pct) {
+      title = state.mode === "cpu"
+        ? (isKO ? "🤖 電腦 AI K.O. 獲勝！" : "🤖 電腦 AI 血量比例獲勝！")
+        : (isKO ? "🏆 2P 紅隊 K.O. 勝利！" : "🏆 2P 紅隊 血量比例獲勝！");
+    }
+    document.getElementById("resultTitle").textContent = title;
+    document.getElementById("resultStats").innerHTML =
+      `1P 剩餘血量：<b>${state.p1.hp} / ${state.p1.maxHp} (${Math.round(p1Pct * 100)}%)</b> ｜ 答對 ${state.p1.correct} ／ 答錯 ${state.p1.wrong}<br>` +
+      `${state.mode === "cpu" ? "電腦" : "2P"} 剩餘血量：<b>${state.p2.hp} / ${state.p2.maxHp} (${Math.round(p2Pct * 100)}%)</b> ｜ 答對 ${state.p2.correct} ／ 答錯 ${state.p2.wrong}`;
+    document.getElementById("resultModal").style.display = "flex";
+  };
+
+  const koOverlay = document.getElementById("koOverlay");
+  const koText = document.getElementById("koText");
+  koText.textContent = isKO ? "K.O.!" : "TIME UP!";
+  koText.style.animation = "none"; void koText.offsetWidth; koText.style.animation = "";
+  koOverlay.style.display = "flex";
+  triggerFlash();
+
+  scheduleTimeout(showResult, 1020);
+}
+
+/* =====================================================================
+ * 7. 多題庫管理視窗與標準 CSV 匯入
+ * ===================================================================== */
+function openBankModal() {
+  playSFX("click");
+  document.getElementById("bankPreviewBox").style.display = "none";
+  renderSavedBanksList();
+  document.getElementById("bankModal").style.display = "flex";
+}
+
+function renderSavedBanksList() {
+  const box = document.getElementById("savedBanksList");
+  box.innerHTML = allBanks.map(b => {
+    const e = b.questions.easy.length, n = b.questions.normal.length, h = b.questions.hard.length;
+    const safeId = escapeHtml(b.id);
+    return `
+      <div class="bank-item">
+        <div>
+          <b>${escapeHtml(b.name)}</b> ${b.id === activeBankId ? '<span style="color:#00f5d4;">（使用中）</span>' : ''}<br>
+          <small style="color:#9eb3e6;">簡易 ${e} 題 ｜ 普通 ${n} 題（共 ${e+n+h} 題）</small>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="sm-btn" style="background:#3a86ff;" onclick="previewBank('${safeId}')">預覽</button>
+          <button class="sm-btn" style="background:#00f5d4; color:#06211d;" onclick="activeBankId='${safeId}';renderBankSelector();renderSavedBanksList();">選用</button>
+          <button class="sm-btn" style="background:#ffd166; color:#241a00;" onclick="exportBank('${safeId}')">匯出</button>
+          ${b.isDefault ? "" : `<button class="sm-btn" style="background:#ef476f;" onclick="deleteBank('${safeId}')">刪除</button>`}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function previewBank(id) {
+  const bank = allBanks.find(b => b.id === id);
+  if (!bank) return;
+  const allQ = [
+    ...bank.questions.easy.map(q => ({ ...q, d: "簡易" })),
+    ...bank.questions.normal.map(q => ({ ...q, d: "普通" })),
+    ...bank.questions.hard.map(q => ({ ...q, d: "難" }))
+  ];
+  const box = document.getElementById("bankPreviewBox");
+  box.style.display = "block";
+  box.innerHTML = `<div style="color:#ffd166;font-weight:800;margin-bottom:8px;">📋 題庫預覽：${escapeHtml(bank.name)}（共 ${allQ.length} 題）</div>` +
+    allQ.map((q, i) => `<div style="margin-bottom:6px;font-size:0.9rem;">${i + 1}. [${q.d}] ${escapeHtml(q.q)} <span style="color:#00f5d4;">(答：${LETTERS[q.ans]})</span></div>`).join("");
+}
+
+function deleteBank(id) {
+  if (!confirm("確定要刪除這個題庫嗎？")) return;
+  allBanks = allBanks.filter(b => b.id !== id);
+  if (activeBankId === id) activeBankId = DEFAULT_BANK_DATA.id;
+  saveCustomBanks();
+  renderBankSelector();
+  renderSavedBanksList();
+}
+
+function downloadCsvTemplate() {
+  const csv = "難度,題目,A,B,C,D,正確答案,單元標籤\n" +
+    "easy,「小明的錢是小華的 3 倍」，哪一個是基準量？,小明,小華,兩人的和,兩人的差,B,兩量關係\n" +
+    "normal,哥哥體重是弟弟的 2 倍，兩人合起來是弟弟的幾倍？,1倍,2倍,3倍,4倍,C,兩量和\n" +
+    "normal,甲是乙的 0.6 倍，甲和乙合起來是乙的幾倍？,0.4,0.6,1.6,2.6,C,迷思辨析";
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "數學對戰題庫範本.csv";
+  a.click();
+}
+
+function parseRows(text) {
+  const qs = { easy: [], normal: [], hard: [] };
+  const skipped = [];
+  text.replace(/^\uFEFF/, "").split(/\r?\n/).forEach((line, n) => {
+    if (!line.trim()) return;
+    let cols = line.includes("\t") ? line.split("\t").map(c => c.trim()) : parseCsvLine(line);
+    if (cols.includes("題目")) return;
+    if (!/^(easy|normal|hard|簡易|簡單|普通|中等|難|困難)$/i.test(cols[0])) cols = ["easy", ...cols];
+    const ansRaw = (cols[6] || "").normalize("NFKC").replace(/[().\s]/g, "").toUpperCase();
+    let ans = LETTERS.indexOf(ansRaw);
+    if (ans === -1) ans = ["1", "2", "3", "4"].indexOf(ansRaw);
+    if (ans === -1 || cols.slice(1, 6).some(c => !c)) { skipped.push(n + 1); return; }
+    const d = cols[0].toLowerCase();
+    const diff = d === "normal" || d === "hard" || /普|中|難/.test(d) ? "normal" : "easy";
+    qs[diff].push({ q: cols[1], options: cols.slice(2, 6), ans });
+  });
+  return { qs, skipped };
+}
+
+function addBank(text, defaultName) {
+  const { qs, skipped } = parseRows(text);
+  const total = qs.easy.length + qs.normal.length + qs.hard.length;
+  if (total === 0) { alert("沒有讀取到有效題目。每列需有：題目、A、B、C、D、答案（難度欄可省略）。"); return false; }
+  const bankName = prompt("請為這個新題庫命名：", defaultName) || defaultName;
+  const bank = { id: "bank_" + Date.now(), name: bankName, isDefault: false, questions: qs };
+  allBanks.push(bank);
+  activeBankId = bank.id;
+  saveCustomBanks();
+  renderBankSelector();
+  renderSavedBanksList();
+  previewBank(bank.id);
+  alert(`已建立題庫「${bankName}」，共 ${total} 題。` + (skipped.length ? `\n第 ${skipped.join("、")} 列格式不完整，未匯入。` : ""));
+  return true;
+}
+
+function importPasted() {
+  const box = document.getElementById("pasteBox");
+  if (addBank(box.value, "貼上的題庫")) box.value = "";
+}
+
+function exportBank(id) {
+  const bank = allBanks.find(b => b.id === id);
+  if (!bank) return;
+  const cell = v => `"${String(v).replace(/"/g, '""')}"`;
+  const rows = ["難度,題目,A,B,C,D,正確答案"];
+  for (const d of ["easy", "normal", "hard"])
+    bank.questions[d].forEach(q => rows.push([d, ...[q.q, ...q.options].map(cell), LETTERS[q.ans]].join(",")));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\uFEFF" + rows.join("\n")], { type: "text/csv;charset=utf-8;" }));
+  a.download = bank.name.replace(/[\\/:*?"<>|]/g, "_") + ".csv";
+  a.click();
+}
+
+function importCsvAsNewBank(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    let text;
+    try { text = new TextDecoder("utf-8", { fatal: true }).decode(e.target.result); }
+    catch (err) { text = new TextDecoder("big5").decode(e.target.result); }  // Excel 另存的 Big5 檔
+    addBank(text, file.name.replace(/\.csv$/i, ""));
+    event.target.value = "";
+  };
+  reader.readAsArrayBuffer(file);
+}
+</script>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+/* ===== Firebase 連線對戰：把下面換成你自己的設定 ===== */
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyB2wER6fPcYXRD360chEeX8Dvz2NS4ZQpE",
+  authDomain: "battlemath-49f20.firebaseapp.com",
+  databaseURL: "https://battlemath-49f20-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "battlemath-49f20",
+  appId: "1:134693101783:web:7f30e529baab45cadb9092"
+};
+const msg = t => document.getElementById("netMsg").textContent = t;
+const send = e => net.ref && net.ref.child("ev").push({ ...e, from: net.me });
+
+function database() {
+  if (!window.firebase) { msg("Firebase 載入失敗，請確認網路"); return null; }
+  if (FIREBASE_CONFIG.databaseURL === "請填入") { msg("尚未填入 FIREBASE_CONFIG 設定"); return null; }
+  if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+  return firebase.database();
+}
+function listen() {
+  net.ref.child("ev").on("child_added", snap => {
+    const e = snap.val();
+    if (e.from !== net.me) { net.queue.push(e); drain(); }
+  }, err => msg("連線錯誤：" + err.message));
+}
+function drain() {
+  while (net.queue.length) {
+    const e = net.queue[0];
+    if (state.ultLock && ["atk", "ult"].includes(e.a)) return;
+    net.queue.shift();
+    net.replay = true;
+    if (e.a === "start") beginGuest(e);
+    else if (e.a === "bye") { if (state.running) backToLobby(); msg("對手已離開，請重新建立房間"); net.ref = null; }
+    else if (!state.running) {}
+    else if (e.a === "atk") executeAttack(e.p, e.type, e.crit);
+    else if (e.a === "ult") executeUltSequence(e.p);
+    else if (e.a === "stun") stunFighter(e.p, e.sec, e.title);
+    else if (e.a === "shield") { state[e.p].shieldsLeft = Math.max(1, state[e.p].shieldsLeft); state[e.p].stunTime = 0; activateShield(e.p); }
+    else if (e.a === "sync" || e.a === "end") {
+      ["p1", "p2"].forEach((p, i) => { state[p].hp = e.hp[i]; if (e.a === "sync") state[p].ex = e.ex[i]; });
+      state.timeLeft = e.t;
+      document.getElementById("timerBox").textContent = e.t;
+      updateHud();
+      if (e.a === "end") endGame(e.ko);
+    }
+    net.replay = false;
+  }
+}
+setInterval(() => {
+  drain();
+  if (online() && net.me === "p1" && state.running && !state.ultLock)
+    send({ a: "sync", hp: [state.p1.hp, state.p2.hp], ex: [state.p1.ex, state.p2.ex], t: state.timeLeft });
+}, 1000);
+
+async function createRoom() {
+  const db = database(); if (!db) return;
+  try {
+    let code, ref;
+    do { code = String(R(1000, 9999)); ref = db.ref("rooms/" + code); } while ((await ref.once("value")).exists());
+    await ref.set({ created: Date.now() });
+    ref.onDisconnect().remove();
+    Object.assign(net, { ref, me: "p1", queue: [], started: false });
+    msg(`房間代碼 ${code}，等待對手加入…`);
+    ref.child("guest").on("value", s => {
+      if (!s.exists()) return;
+      state.p2Char = s.val().char;
+      msg(`房間 ${code}：對手已加入，請按開始`);
+    });
+    listen();
+  } catch (e) { msg("建立失敗：" + e.message); }
+}
+async function joinRoom() {
+  const db = database(); if (!db) return;
+  const code = document.getElementById("roomInput").value.trim();
+  if (!/^\d{4}$/.test(code)) return msg("請輸入 4 位代碼");
+  try {
+    const ref = db.ref("rooms/" + code);
+    if (!(await ref.child("created").once("value")).exists()) return msg("找不到這個房間");
+    const res = await ref.child("guest").transaction(g => g ? undefined : { char: state.p2Char });
+    if (!res.committed) return msg("房間已滿");
+    Object.assign(net, { ref, me: "p2", queue: [] });
+    ref.child("guest").onDisconnect().remove();
+    ref.child("ev").push().onDisconnect().set({ a: "bye", from: "p2" });
+    listen();
+    msg("已加入，等房主按開始");
+  } catch (e) { msg("加入失敗：" + e.message); }
+}
+function beginGuest(e) {
+  const bank = { id: "net_bank", name: e.name, isDefault: true, questions: { easy: e.pool, normal: e.pool, hard: [] } };
+  allBanks = allBanks.filter(b => b.id !== bank.id).concat(bank);
+  activeBankId = bank.id;
+  Object.assign(state, { diff: e.diff, p1Char: e.c1, p2Char: e.c2 });
+  localStart();
+}
+
+const localStart = startGame;
+startGame = function () {
+  const panel = p => document.getElementById(p + "QTitle").closest(".player-panel");
+  if (online()) {
+    if (!net.ref) return alert("請先建立或加入房間");
+    if (net.me === "p2") return alert("請等房主按開始");
+    if (!document.getElementById("netMsg").textContent.includes("對手已加入") && !net.started) return alert("對手還沒加入");
+  }
+  localStart();
+  if (online() && state.running) {
+    net.started = true;
+    send({ a: "start", name: getActiveBank().name, pool: getPoolForDiff(getActiveBank(), state.diff), diff: state.diff, c1: state.p1Char, c2: state.p2Char });
+  }
+};
+document.getElementById("startBtn").onclick = () => startGame();
+
+const baseAttack = executeAttack, baseUlt = executeUltSequence, baseStun = stunFighter, baseShield = activateShield, baseEnd = endGame, baseLobby = backToLobby;
+const mine = p => online() && !net.replay && p === net.me;
+executeAttack = (p, type, crit) => { if (mine(p) && !state.ultLock) send({ a: "atk", p, type, crit: !!crit }); baseAttack(p, type, crit); };
+executeUltSequence = p => { if (mine(p)) send({ a: "ult", p }); baseUlt(p); };
+stunFighter = (p, sec, title) => { if (mine(p) && !state.ultLock) send({ a: "stun", p, sec, title }); baseStun(p, sec, title); };
+activateShield = p => { const n = state[p].shieldsLeft; baseShield(p); if (mine(p) && state[p].shieldsLeft < n) send({ a: "shield", p }); };
+endGame = ko => {
+  if (online() && net.me === "p2" && !net.replay) return;
+  if (online() && net.me === "p1" && state.running) send({ a: "end", ko: !!ko, hp: [state.p1.hp, state.p2.hp], t: state.timeLeft });
+  baseEnd(ko);
+};
+backToLobby = () => {
+  if (online() && net.ref) {
+    send({ a: "bye" });
+    if (net.me === "p2") net.ref.child("guest").remove();
+    net.ref.off(); net.ref = null; msg("已離開房間");
+  }
+  baseLobby();
+};
+document.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
+  document.getElementById("netBox").style.display = online() ? "flex" : "none";
+  if (online()) document.getElementById("p2PickerLabel").textContent = "加入方（2P）在這裡選角色";
+}));
+</script>
+</body>
+</html>
